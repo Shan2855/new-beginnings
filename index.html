@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101b2a">
+<title>New Beginnings — Singapore Diaries</title>
+<style>
+:root{--ink:#f7f3ed;--muted:#c4c8d0;--teal:#0d7777;--teal2:#159b98;--gold:#e6c58b;--panel:#111a29;--line:rgba(255,255,255,.18)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#0a111c;color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+body{min-height:100dvh;background:radial-gradient(circle at 50% 0%,#30445a 0,#111b2a 42%,#080e17 100%);display:flex;justify-content:center}
+button,input{font:inherit}button{cursor:pointer}
+.app{width:min(100%,520px);min-height:100dvh;display:flex;flex-direction:column;position:relative;background:#111827;box-shadow:0 0 60px #0009;overflow:hidden}
+.topbar{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;background:linear-gradient(90deg,#111b2a,#1c2c3d);border-bottom:1px solid var(--line);font-family:Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;font-size:11px}
+.brand{font-weight:800;color:#f2d7a7}.chapter-label{color:#d1d7df}
+.stats{display:flex;gap:7px;padding:9px 10px;background:#0c1420;font:11px Arial,sans-serif;overflow:auto;white-space:nowrap}
+.stat{padding:6px 9px;border:1px solid #344254;border-radius:20px;color:#e8edf3;background:#172334}.stat b{color:#f3d49c}
+.scene{position:relative;flex:1;min-height:570px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:linear-gradient(180deg,#182e45 0%,#39546a 45%,#202d3b 100%)}
+.scene-art{position:absolute;inset:0;overflow:hidden;background:
+ radial-gradient(ellipse at 70% 15%,#f3dba7aa 0 2%,transparent 3%),
+ radial-gradient(ellipse at 70% 15%,#f3dba744 0 10%,transparent 11%),
+ linear-gradient(180deg,#142338 0%,#3b5a6a 48%,#283c4c 49%,#111c2b 100%)}
+.scene-art:before{content:"";position:absolute;left:-10%;right:-10%;bottom:28%;height:35%;background:linear-gradient(90deg,#172d3c,#496b78,#1b3143);clip-path:polygon(0 55%,8% 45%,15% 50%,22% 22%,27% 47%,34% 12%,40% 49%,49% 30%,57% 48%,65% 10%,72% 43%,82% 25%,90% 48%,100% 34%,100% 100%,0 100%);opacity:.9}
+.scene-art:after{content:"";position:absolute;left:0;right:0;bottom:0;height:36%;background:linear-gradient(180deg,#273847,#101a28);border-top:2px solid #b7a47b66}
+.scene[data-place="airport"] .scene-art{background:radial-gradient(ellipse at 50% 18%,#f5dca5 0 2%,transparent 3%),linear-gradient(180deg,#26394c,#657b83 55%,#253748)}
+.scene[data-place="campus"] .scene-art{background:linear-gradient(180deg,#6b91a0,#b7c9bd 55%,#334e45)}
+.scene[data-place="cafe"] .scene-art{background:linear-gradient(180deg,#342d39,#9c6b52 55%,#382a2a)}
+.scene[data-place="room"] .scene-art{background:linear-gradient(180deg,#273247,#526276 55%,#1b2634)}
+.scene[data-place="office"] .scene-art{background:linear-gradient(180deg,#22394a,#8196a0 55%,#28333c)}
+.location-tag{position:absolute;top:16px;left:15px;z-index:2;padding:7px 11px;border-radius:3px;background:#0c1724bb;border:1px solid #ffffff33;font:10px Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#f5dfb8}
+.portrait-wrap{position:absolute;z-index:2;top:53px;left:50%;transform:translateX(-50%);width:min(66%,275px);height:300px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+.portrait-frame{position:relative;width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 12px 18px #0008)}
+.person{width:82%;height:94%;position:relative;border-radius:48% 48% 8px 8px / 28% 28% 5px 5px;background:linear-gradient(145deg,#e7c8b6,#9d756e 45%,#34475a);border:4px solid #d4c2a2;clip-path:polygon(14% 0,86% 0,100% 100%,0 100%)}
+.person:before{content:"";position:absolute;top:8%;left:24%;width:52%;height:37%;border-radius:48% 48% 45% 45%;background:linear-gradient(110deg,#f1c9aa,#b87d68);box-shadow:0 -18px 0 7px #241d24}
+.person:after{content:"";position:absolute;top:42%;left:12%;width:76%;height:58%;background:linear-gradient(135deg,#243a50,#152335);clip-path:polygon(35% 0,65% 0,100% 100%,0 100%)}
+.person .hair{position:absolute;top:3%;left:20%;width:60%;height:32%;background:#201d26;border-radius:50% 50% 35% 35%;z-index:2}
+.person .face{position:absolute;top:13%;left:34%;width:32%;height:23%;z-index:3;border-radius:45% 45% 48% 48%;background:#e8b99c}
+.person .eyes{position:absolute;top:24%;left:39%;width:22%;height:2px;background:#38262a;z-index:4;box-shadow:0 0 0 0 #38262a}
+.person .collar{position:absolute;top:43%;left:36%;width:28%;height:16%;z-index:4;background:#e5d9c8;clip-path:polygon(0 0,100% 0,50% 100%)}
+.person.female{background:linear-gradient(145deg,#e8c3b1,#9a6873 45%,#283b50)}
+.person.female:before{background:linear-gradient(110deg,#f2cfb5,#b77b67);box-shadow:0 -20px 0 10px #211821}
+.person.female:after{background:linear-gradient(135deg,#1e5660,#102d3c)}
+.person.female .hair{height:42%;border-radius:50% 50% 40% 40%}
+.person.female .collar{background:#d8c5a7}
+.person.alt{filter:hue-rotate(18deg)}
+.dialogue-area{position:relative;z-index:5;margin-top:auto;padding:0 12px calc(17px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,#080e18 13%,#080e18 100%)}
+.speaker{display:inline-block;min-width:145px;max-width:80%;padding:10px 19px 9px;margin-left:13px;position:relative;background:linear-gradient(135deg,#d8c6ac,#f0dfc6);color:#1b2028;border:2px solid #5d5c5b;border-bottom:0;clip-path:polygon(0 0,88% 0,100% 50%,88% 100%,0 100%);font:700 14px Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.dialogue{min-height:102px;padding:17px 17px 15px;border:2px solid #b7a68a;border-radius:4px;background:linear-gradient(135deg,#111a29f5,#1c2938f5);box-shadow:0 8px 20px #0008;font-size:18px;line-height:1.45}
+.dialogue .narration{color:#f4e6d1;font-style:italic}
+.choices{display:grid;gap:8px;margin-top:10px}
+.choice{width:100%;min-height:49px;padding:12px 16px;border-radius:28px;border:2px solid #7bb8b0;background:linear-gradient(180deg,#168d88,#075b60);color:#fff;text-align:left;font:700 14px Arial,sans-serif;letter-spacing:.01em;box-shadow:0 3px 0 #042f35,0 6px 12px #0006;transition:transform .12s,filter .12s}
+.choice:active{transform:translateY(2px);filter:brightness(1.2)}
+.choice:disabled{opacity:.45;cursor:not-allowed}
+.bottom-nav{display:flex;justify-content:space-around;padding:10px 5px calc(10px + env(safe-area-inset-bottom));background:#0a111b;border-top:1px solid var(--line);font:10px Arial,sans-serif;color:#bdc6d1}
+.navbtn{background:none;border:0;color:inherit;display:flex;flex-direction:column;gap:4px;align-items:center}
+.navbtn span:first-child{font-size:17px}
+.modal{position:absolute;inset:0;z-index:20;background:#070d17ed;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.modal-card{width:100%;max-width:410px;padding:23px;border:1px solid #b7a68a;border-radius:12px;background:linear-gradient(145deg,#1c2b3d,#101925);box-shadow:0 20px 50px #0009}
+.modal-card h1,.modal-card h2{margin:0 0 9px;color:#f0d6ad}
+.modal-card p{color:#d2d7df;line-height:1.5;font:14px/1.55 Arial,sans-serif}
+.field{display:grid;gap:6px;margin:13px 0;font:12px Arial,sans-serif;color:#d8e0e8}
+.field input,.field select{padding:12px;border-radius:7px;border:1px solid #56677b;background:#0c1521;color:white}
+.primary{width:100%;border:1px solid #a8d0c9;border-radius:25px;padding:13px;background:linear-gradient(#188f87,#075c60);color:white;font:bold 14px Arial,sans-serif;margin-top:8px}
+.secondary{width:100%;border:1px solid #68798b;border-radius:25px;padding:11px;background:#1c2b3d;color:#e8edf3;font:13px Arial,sans-serif;margin-top:8px}
+.small{font:11px Arial,sans-serif;color:#9da9b8}
+@media(min-width:600px){.app{min-height: min(900px,100dvh);margin:18px 0;border:1px solid #526274;border-radius:18px}.scene{min-height:720px}.dialogue{font-size:19px}.portrait-wrap{height:365px;width:280px;top:60px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar"><div class="brand">✦ NEW BEGINNINGS</div><div class="chapter-label" id="chapterTop">PROLOGUE</div><button id="menuBtn" aria-label="Menu" style="background:none;border:0;color:#f2d7a7;font-size:20px">☰</button></header>
+  <div class="stats" id="stats">
+    <div class="stat">💰 <b id="money">S$6,000</b></div><div class="stat">⚡ Energy <b id="energy">80</b></div><div class="stat">🎓 MBA <b id="grades">50</b></div><div class="stat">✨ Confidence <b id="confidence">50</b></div>
+  </div>
+  <main class="scene" id="scene" data-place="airport">
+    <div class="scene-art"></div><div class="location-tag" id="location">SINGAPORE · CHANGI AIRPORT</div>
+    <div class="portrait-wrap" id="portraitWrap"><div class="portrait-frame"><div class="person" id="person"><div class="hair"></div><div class="face"></div><div class="eyes"></div><div class="collar"></div></div></div></div>
+    <section class="dialogue-area">
+      <div class="speaker" id="speaker">NARRATOR</div>
+      <div class="dialogue" id="dialogue"><span class="narration">A new city. A new chapter. Your story begins tonight.</span></div>
+      <div class="choices" id="choices"></div>
+    </section>
+  </main>
+  <nav class="bottom-nav">
+    <button class="navbtn" data-panel="story"><span>▣</span><span>STORY</span></button>
+    <button class="navbtn" data-panel="profile"><span>♙</span><span>PROFILE</span></button>
+    <button class="navbtn" data-panel="relationships"><span>♡</span><span>PEOPLE</span></button>
+    <button class="navbtn" data-panel="chapters"><span>▤</span><span>CHAPTERS</span></button>
+  </nav>
+  <div class="modal show" id="startModal">
+    <div class="modal-card">
+      <div class="small">AN INTERACTIVE LIFE STORY · SEASON ONE</div>
+      <h1>New Beginnings</h1>
+      <p>Singapore is waiting. Your MBA, new friendships, romance, career ambitions and unexpected turns are just beginning. Make your choices. Live with the consequences.</p>
+      <label class="field">YOUR CHARACTER'S NAME<input id="playerName" maxlength="22" value="Shan"></label>
+      <label class="field">YOUR AGE<input id="playerAge" type="number" min="21" max="45" value="28"></label>
+      <label class="field">YOUR STYLE<select id="styleChoice"><option value="classic">Classic — thoughtful & ambitious</option><option value="confident">Confident — bold & charismatic</option><option value="curious">Curious — spontaneous & adventurous</option></select></label>
+      <button class="primary" id="startBtn">START MY STORY</button>
+      <p class="small">Designed for adults. Romance, parties and real-life decisions are part of the story. This is an original game prototype.</p>
+    </div>
+  </div>
+  <div class="modal" id="panelModal"><div class="modal-card"><button id="closePanel" class="secondary" style="margin:0 0 14px">← Back to story</button><div id="panelContent"></div></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let state={name:"Shan",age:28,style:"classic",money:6000,energy:80,grades:50,confidence:50,chapter:1,scene:"arrival",flags:{},relationships:{maya:{friendship:0,romance:0,trust:0},alex:{friendship:0,romance:0,trust:0},sophia:{friendship:0,romance:0,trust:0},noah:{friendship:0,romance:0,trust:0}},history:[]};
+const chapters=[
+["The First Night","Arrival, first impressions and a choice that sets the tone."],
+["Orientation","New faces, a campus tour and an unexpected connection."],
+["The Group Project","Deadlines, ambition, teamwork and a little competition."],
+["After Hours","A night out, chemistry, boundaries and consequences."],
+["Midterms & Mixed Signals","Academic pressure collides with your personal life."],
+["The Internship Hunt","Applications, networking and the interview that matters."],
+["The Almost-Date","A relationship gets complicated just as opportunity knocks."],
+["A Weekend Away","A change of scenery brings truths to the surface."],
+["The Offer","A career breakthrough, a difficult choice and a family call."],
+["Your New Chapter","The end of the first season is only the beginning."]
+];
+const scenes={
+arrival:{place:"airport",location:"SINGAPORE · CHANGI AIRPORT",speaker:"NARRATOR",who:"none",text:"The airport doors slide open. Warm night air brushes your face. Somewhere beyond the glass, Singapore glitters. One suitcase, one MBA offer and a thousand possibilities. Your phone lights up.",choices:[["Check Mum's message first","family"],["Take a moment to look around","look"],["Message your new roommate","roommate"]]},
+family:{place:"airport",location:"CHANGI AIRPORT",speaker:"MUM · PHONE",who:"none",text:"'Reached, beta? Please tell me when you're in the cab. And don't forget to eat something. We're all thinking of you.' You feel the distance for the first time.",choices:[["Call her and reassure her","call"],["Send a quick voice note","voice"],["Tell her you're excited and a little scared","honest"]]},
+look:{place:"airport",location:"JEWEL · CHANGI",speaker:"NARRATOR",who:"none",text:"The waterfall glows beneath the glass dome. Families, travellers and students move around you. For a moment, the scale of the decision sinks in. You really did it.",choices:[["Take a photo for home","photo"],["Head straight to the taxi stand","taxi"]]},
+roommate:{place:"airport",location:"CHANGI AIRPORT",speaker:"NOAH · MESSAGE",who:"noah",text:"'Yo! I'm Noah, your roommate. Welcome to Singapore. Don't let the humidity destroy you 😂. Text me when you're close — I'll meet you downstairs.'",choices:[["Reply with a joke","joke"],["Thank him and ask about the apartment","apartment"],["Ask if he knows anyone from the MBA cohort","cohort"]]},
+call:{place:"airport",location:"CHANGI AIRPORT",speaker:"NARRATOR",who:"none",text:"You hear the relief in her voice. You promise to call tomorrow after orientation. The call ends, but you carry that warmth with you.",effects:{confidence:2},next:"ride"},
+voice:{place:"airport",location:"CHANGI AIRPORT",speaker:"NARRATOR",who:"none",text:"You record a cheerful voice note, trying not to sound emotional. Her reply arrives almost instantly: a string of hearts and a reminder to stay safe.",effects:{confidence:1},next:"ride"},
+honest:{place:"airport",location:"CHANGI AIRPORT",speaker:"MUM · PHONE",who:"none",text:"'It's okay to be scared. You've worked hard for this. Go make a life there, but remember you can always call home.' You take a breath. You can do this.",effects:{confidence:4},next:"ride"},
+photo:{place:"airport",location:"JEWEL · CHANGI",speaker:"NARRATOR",who:"none",text:"You send the photo to your family. Their excitement makes the city feel a little less unfamiliar.",effects:{confidence:2},next:"ride"},
+taxi:{place:"airport",location:"TAXI STAND",speaker:"NARRATOR",who:"none",text:"You book a ride and watch the airport disappear behind you. Singapore's skyline rises ahead.",effects:{money:-35},next:"ride"},
+joke:{place:"airport",location:"CHANGI AIRPORT",speaker:"NOAH · MESSAGE",who:"noah",text:"'Okay, good. Humour. We can work with that. There's a 24-hour prata place nearby. Important information.'",effects:{noah:{friendship:3}},next:"ride"},
+apartment:{place:"airport",location:"CHANGI AIRPORT",speaker:"NOAH · MESSAGE",who:"noah",text:"'Two bedrooms, tiny kitchen, decent view if you lean left. Rent is rent, but at least the MRT is close.'",effects:{noah:{friendship:2}},next:"ride"},
+cohort:{place:"airport",location:"CHANGI AIRPORT",speaker:"NOAH · MESSAGE",who:"noah",text:"'A few MBA people are already in the group chat. There's a welcome dinner tomorrow. I'll add you.'",effects:{noah:{friendship:2},flags:{cohortAdded:true}},next:"ride"},
+ride:{place:"city",location:"SINGAPORE · ON THE ROAD",speaker:"NARRATOR",who:"none",text:"The city rolls past in a blur of expressways, towers and late-night food spots. Your phone buzzes again. A message from an unfamiliar number: 'Hey! Are you the new MBA student arriving today? I'm Maya.'",choices:[["Reply warmly","mayaWarm"],["Ask how she got your number","mayaCareful"],["Leave it for tomorrow","mayaLater"]]},
+mayaWarm:{place:"city",location:"SINGAPORE · ON THE ROAD",speaker:"MAYA · MESSAGE",who:"maya",text:"'Haha, fair. Noah added you to the cohort group. A few of us are grabbing dinner tomorrow after orientation. You should come!' Her energy is infectious.",effects:{maya:{friendship:5}},next:"arrivalRoom"},
+mayaCareful:{place:"city",location:"SINGAPORE · ON THE ROAD",speaker:"MAYA · MESSAGE",who:"maya",text:"'Noah added you to the cohort group — sorry, should've said that first! I'm Maya. Welcome to the chaos.'",effects:{maya:{trust:3}},next:"arrivalRoom"},
+mayaLater:{place:"city",location:"SINGAPORE · ON THE ROAD",speaker:"NARRATOR",who:"none",text:"You decide to reply tomorrow. Tonight, you need to get settled. The city lights seem to stretch forever.",next:"arrivalRoom"},
+arrivalRoom:{place:"room",location:"YOUR APARTMENT · BUGIS",speaker:"NARRATOR",who:"none",text:"Your apartment is compact, clean and already a little too warm. A young man in a faded university tee appears from the kitchen.",choices:[["Introduce yourself confidently","noahMeet"],["Offer to help with the groceries","noahHelp"],["Ask where the nearest coffee shop is","noahCoffee"]]},
+noahMeet:{place:"room",location:"YOUR APARTMENT · BUGIS",speaker:"NOAH",who:"noah",text:"'Finally! Noah. Welcome to the shoebox. You look like someone who has a plan. I recommend having fewer plans.' He grins and shakes your hand.",effects:{noah:{friendship:5}},next:"invite"},
+noahHelp:{place:"room",location:"YOUR APARTMENT · BUGIS",speaker:"NOAH",who:"noah",text:"'Legend. Groceries are heavier than they look.' You unpack together and start chatting about the MBA programme.",effects:{noah:{friendship:7},energy:-2},next:"invite"},
+noahCoffee:{place:"room",location:"YOUR APARTMENT · BUGIS",speaker:"NOAH",who:"noah",text:"'Coffee? Priorities. There's a place downstairs. I'll show you tomorrow. Tonight, food and sleep.'",effects:{noah:{friendship:3}},next:"invite"},
+invite:{place:"room",location:"YOUR APARTMENT · BUGIS",speaker:"NOAH",who:"noah",text:"Your phone lights up. Maya has created a group chat: 'MBA survivors 🥂'. A second message follows: 'Some of us are at a café nearby. Anyone still awake?'",choices:[["Go meet the group","cafe"],["Stay in and unpack","stay"],["Ask Noah to come along","noahCafe"]]},
+cafe:{place:"cafe",location:"BUGIS · LATE-NIGHT CAFÉ",speaker:"MAYA",who:"maya",text:"Maya waves you over. Beside her is Alex, relaxed and effortlessly charming. 'You made it! This is Alex. He claims he knows the best food in Singapore.'",choices:[["Tell Alex you'll judge his food knowledge","alexFlirt"],["Ask Maya about the MBA cohort","mayaTalk"],["Introduce yourself to both","both"]]},
+stay:{place:"room",location:"YOUR APARTMENT · BUGIS",speaker:"NARRATOR",who:"none",text:"You unpack, organise your notes and set three alarms. It's sensible. Still, a small part of you wonders what you missed.",effects:{energy:8,confidence:2},next:"morning"},
+noahCafe:{place:"cafe",location:"BUGIS · LATE-NIGHT CAFÉ",speaker:"NOAH",who:"noah",text:"'Now that's a plan.' Noah joins you. Maya and Alex make room at the table. The conversation is easy, and Singapore starts to feel a little less like a stranger.",effects:{noah:{friendship:4},maya:{friendship:2}},next:"cafeChoice"},
+alexFlirt:{place:"cafe",location:"BUGIS · LATE-NIGHT CAFÉ",speaker:"ALEX",who:"alex",text:"'Bold. I respect that. First lesson: never trust a food recommendation from someone who orders plain toast.' He gives you a playful smile.",effects:{alex:{romance:5,friendship:2}},next:"cafeChoice"},
+mayaTalk:{place:"cafe",location:"BUGIS · LATE-NIGHT CAFÉ",speaker:"MAYA",who:"maya",text:"'The cohort is intense, but good people. Sophia is basically a walking LinkedIn profile. Alex is... Alex.' She laughs.",effects:{maya:{friendship:5,trust:2}},next:"cafeChoice"},
+both:{place:"cafe",location:"BUGIS · LATE-NIGHT CAFÉ",speaker:"NARRATOR",who:"none",text:"You introduce yourself. Alex asks about your background; Maya wants to know what made you choose Singapore. For once, the conversation doesn't feel like networking.",effects:{maya:{friendship:3},alex:{friendship:3}},next:"cafeChoice"},
+cafeChoice:{place:"cafe",location:"BUGIS · LATE-NIGHT CAFÉ",speaker:"MAYA",who:"maya",text:"The café is closing soon. Maya checks the time. 'Tomorrow is orientation. But before we go — are you more excited about the classes or the people?'",choices:[["The classes. I came here to build something","ambitious"],["The people. A new city needs new friends","social"],["Honestly? Both. And everything in between","balanced"]]},
+ambitious:{place:"cafe",location:"BUGIS · LATE-NIGHT CAFÉ",speaker:"ALEX",who:"alex",text:"'I like that answer. Just don't let the case studies eat your entire life.' Maya raises her cup. 'To new beginnings.'",effects:{grades:3,confidence:3},next:"morning"},
+social:{place:"cafe",location:"BUGIS · LATE-NIGHT CAFÉ",speaker:"MAYA",who:"maya",text:"'Correct answer!' Maya clinks her cup against yours. 'We should explore the city this weekend. No excuses.'",effects:{maya:{friendship:5},confidence:2},next:"morning"},
+balanced:{place:"cafe",location:"BUGIS · LATE-NIGHT CAFÉ",speaker:"NARRATOR",who:"none",text:"Alex smiles. 'That's probably the healthiest answer.' You laugh. For the first time tonight, you feel like you might belong here.",effects:{confidence:4},next:"morning"},
+morning:{place:"campus",location:"SMU · ORIENTATION MORNING",speaker:"NARRATOR",who:"none",text:"Morning arrives too quickly. You step onto campus, coffee in hand. Students cluster around the registration desk. A woman with a neat notebook looks up as you approach.",choices:[["Smile and introduce yourself","sophiaIntro"],["Ask where the MBA registration is","sophiaPractical"],["Check your phone and wait","sophiaWait"]]},
+sophiaIntro:{place:"campus",location:"SMU · CAMPUS",speaker:"SOPHIA",who:"sophia",text:"'Sophia. Nice to meet you.' Her handshake is confident. 'I heard we have a group project briefing today. Have you looked at the course outline?'",effects:{sophia:{friendship:3,trust:2}},next:"orientation"},
+sophiaPractical:{place:"campus",location:"SMU · CAMPUS",speaker:"SOPHIA",who:"sophia",text:"'Registration is that way. I'm Sophia, by the way. And if you haven't read the course outline yet, do it before lunch.'",effects:{sophia:{friendship:2}},next:"orientation"},
+sophiaWait:{place:"campus",location:"SMU · CAMPUS",speaker:"NARRATOR",who:"none",text:"You check the schedule. A student beside you introduces herself: 'Sophia. First day?' You nod. 'We'll figure it out.'",effects:{sophia:{friendship:2}},next:"orientation"},
+orientation:{place:"campus",location:"SMU · ORIENTATION HALL",speaker:"NARRATOR",who:"none",text:"The programme director welcomes the cohort. Then comes the announcement: a competitive industry project will connect selected students with companies later in the term. Your career ambitions suddenly feel very close — and very real.",choices:[["Volunteer to lead your group","lead"],["Listen first and understand the expectations","listen"],["Ask about internship opportunities","internship"]]},
+lead:{place:"campus",location:"SMU · ORIENTATION HALL",speaker:"NARRATOR",who:"none",text:"A few classmates turn towards you. Sophia gives a small, approving nod. You may have just made your first impression — for better or worse.",effects:{confidence:5,careerReputation:5},next:"cliff"},
+listen:{place:"campus",location:"SMU · ORIENTATION HALL",speaker:"NARRATOR",who:"none",text:"You take careful notes. It's early, and you want to understand the room before making your move. Sophia notices your detailed notes.",effects:{grades:4,confidence:2},next:"cliff"},
+internship:{place:"campus",location:"SMU · ORIENTATION HALL",speaker:"PROGRAMME DIRECTOR",who:"none",text:"'There will be internship briefings later this term. Build your skills, build your network and be ready when opportunities appear.' That's exactly what you came for.",effects:{careerReputation:4},next:"cliff"},
+cliff:{place:"campus",location:"SMU · CAMPUS COURTYARD",speaker:"NARRATOR",who:"none",text:"Your first morning ends with a message from an unknown number: 'Hi, this is the recruiter from a company attending the MBA networking evening. We saw your profile. Would you be interested in a quick chat next week?' You stare at the screen. The semester hasn't even begun — and already, something is happening.",choices:[["Reply immediately and show interest","endGood"],["Ask Maya what she knows about the company","endMaya"],["Save the message and focus on settling in","endCalm"]]},
+endGood:{place:"campus",location:"SMU · COURTYARD",speaker:"NARRATOR",who:"none",text:"You reply with a concise, confident message. A networking opportunity is now on your calendar. Maybe Singapore is ready to surprise you.",effects:{careerReputation:5,confidence:3},next:"chapterEnd"},
+endMaya:{place:"campus",location:"SMU · COURTYARD",speaker:"MAYA · MESSAGE",who:"maya",text:"'Wait, already? Send me the company name. I know someone who interned there.' You smile. Your new connections might matter more than you expected.",effects:{maya:{friendship:3},careerReputation:2},next:"chapterEnd"},
+endCalm:{place:"campus",location:"SMU · COURTYARD",speaker:"NARRATOR",who:"none",text:"You save the message. One thing at a time. You have a new city to learn, people to meet and a life to build.",effects:{energy:5,confidence:2},next:"chapterEnd"},
+chapterEnd:{place:"city",location:"SINGAPORE · NIGHTFALL",speaker:"CHAPTER ONE COMPLETE",who:"none",text:"Your first night became your first morning. You have a roommate, new connections, the beginnings of a social circle and a possible career lead. But the real MBA experience is only beginning. Next: Orientation.",choices:[["Continue to Chapter 2 (preview)","chapter2"],["Review my profile","profilePanel"]]}
+};
+function applyEffects(e={}){for(const k of ["money","energy","grades","confidence","careerReputation"])if(e[k])state[k]=(state[k]||0)+e[k];if(e.noah||e.maya||e.alex||e.sophia){for(const id of ["noah","maya","alex","sophia"])if(e[id])for(const key of ["friendship","romance","trust"])state.relationships[id][key]=clamp(state.relationships[id][key]+(e[id][key]||0));}if(e.flags)Object.assign(state.flags,e.flags);state.money=Math.max(0,state.money);for(const k of ["energy","grades","confidence"])state[k]=clamp(state[k]);}
+function clamp(n){return Math.max(0,Math.min(100,n))}
+function render(id){const s=scenes[id];if(!s)return;state.scene=id;save();$("scene").dataset.place=s.place;$("location").textContent=s.location;$("speaker").textContent=s.speaker;$("dialogue").innerHTML=s.text;$("chapterTop").textContent="CHAPTER 1 · THE FIRST NIGHT";const p=$("person");p.className="person"+(s.who==="maya"||s.who==="sophia"?" female":"")+(s.who==="alex"?" alt":"");$("portraitWrap").style.opacity=s.who==="none"?.18:1;$("portraitWrap").style.transform=s.who==="none"?"translateX(-50%) scale(.86)":"translateX(-50%)";$("choices").innerHTML="";if(s.choices){s.choices.forEach(([label,target])=>{let b=document.createElement("button");b.className="choice";b.textContent=label;b.onclick=()=>choose(target);$("choices").appendChild(b)})}else{let b=document.createElement("button");b.className="choice";b.textContent="Continue";b.onclick=()=>{if(s.effects)applyEffects(s.effects);render(s.next)};$("choices").appendChild(b)}updateStats();}
+function choose(target){const current=scenes[state.scene];if(current?.effects)applyEffects(current.effects);if(target==="chapter2"){showPanel("chapters");return}if(target==="profilePanel"){showPanel("profile");return}state.history.push({scene:state.scene,choice:target});if(target==="chapter2"){state.chapter=2}render(target)}
+function updateStats(){$("money").textContent="S$"+state.money.toLocaleString();$("energy").textContent=state.energy;$("grades").textContent=state.grades;$("confidence").textContent=state.confidence;}
+function save(){try{localStorage.setItem("newBeginningsSave",JSON.stringify(state))}catch(e){}}
+function load(){try{const x=JSON.parse(localStorage.getItem("newBeginningsSave"));if(x)state={...state,...x}}catch(e){}}
+function showPanel(which){let html="";if(which==="profile"){html=`<h2>${escapeHtml(state.name)}'s story</h2><p>Age ${state.age} · Singapore MBA student · Chapter ${state.chapter}</p><p>Money: S$${state.money.toLocaleString()}<br>Energy: ${state.energy}/100<br>Academic readiness: ${state.grades}/100<br>Confidence: ${state.confidence}/100</p><p class="small">Your decisions are saved on this device.</p>`}else if(which==="relationships"){html="<h2>Your people</h2>"+Object.entries(state.relationships).map(([id,r])=>`<p><b>${id[0].toUpperCase()+id.slice(1)}</b><br>Friendship ${r.friendship}/100 · Romance ${r.romance}/100 · Trust ${r.trust}/100</p>`).join("")}else if(which==="chapters"){html="<h2>Season 1 · Singapore Diaries</h2>"+chapters.map((c,i)=>`<p><b>Chapter ${i+1}: ${c[0]}</b><br><span class='small'>${c[1]}</span> ${i===0?"· In progress":i===1?"· Preview":"· Coming soon"}</p>`).join("")+"<p class='small'>The first playable build contains Chapter 1. Chapters 2–10 are planned story chapters, not yet playable.</p>"}else{html="<h2>New Beginnings</h2><p>Make choices, build relationships and shape your life in Singapore.</p>"}$("panelContent").innerHTML=html;$("panelModal").classList.add("show")}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("startBtn").onclick=()=>{state.name=$("playerName").value.trim()||"Shan";state.age=Math.max(21,Math.min(45,Number($("playerAge").value)||28));state.style=$("styleChoice").value;$("startModal").classList.remove("show");if(state.scene==="arrival"&&!state.history.length)render("arrival");else render(state.scene)};
+$("menuBtn").onclick=()=>showPanel("chapters");$("closePanel").onclick=()=>$("panelModal").classList.remove("show");
+document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>{if(b.dataset.panel==="story"){$("panelModal").classList.remove("show");return}showPanel(b.dataset.panel)});
+load();updateStats();
+</script>
+</body>
+</html>
