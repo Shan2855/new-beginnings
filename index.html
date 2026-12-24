@@ -66,7 +66,8 @@ button,input{font:inherit}button{cursor:pointer}
 .small{font:11px Arial,sans-serif;color:#9da9b8}
 @media(min-width:600px){.app{min-height: min(900px,100dvh);margin:18px 0;border:1px solid #526274;border-radius:18px}.scene{min-height:720px}.dialogue{font-size:19px}.portrait-wrap{height:365px;width:280px;top:60px}}
 </style>
-<link rel="stylesheet" href="v3-art.css">\n</head>
+<link rel="stylesheet" href="v3-art.css">
+</head>
 <body>
 <div class="app">
   <header class="topbar"><div class="brand">✦ NEW BEGINNINGS</div><div class="chapter-label" id="chapterTop">PROLOGUE</div><button id="menuBtn" aria-label="Menu" style="background:none;border:0;color:#f2d7a7;font-size:20px">☰</button></header>
@@ -75,7 +76,7 @@ button,input{font:inherit}button{cursor:pointer}
   </div>
   <main class="scene" id="scene" data-place="airport">
     <div class="scene-art"></div><div class="location-tag" id="location">SINGAPORE · CHANGI AIRPORT</div>
-    <div class="portrait-wrap" id="portraitWrap"><div class="portrait-frame"><div class="person" id="person"><div class="hair"></div><div class="face"></div><div class="eyes"></div><div class="collar"></div></div></div></div>
+    <div class="portrait-wrap" id="portraitWrap"><div class="portrait-frame"><div id="person" hidden></div><div id="characterArt" class="character-sprite" role="img" hidden></div></div></div>
     <section class="dialogue-area">
       <div class="speaker" id="speaker">NARRATOR</div>
       <div class="dialogue" id="dialogue"><span class="narration">A new city. A new chapter. Your story begins tonight.</span></div>
@@ -88,7 +89,7 @@ button,input{font:inherit}button{cursor:pointer}
     <button class="navbtn" data-panel="relationships"><span>♡</span><span>PEOPLE</span></button>
     <button class="navbtn" data-panel="chapters"><span>▤</span><span>CHAPTERS</span></button>
   </nav>
-  <div class="modal show" id="startModal">
+  <div class="modal show" id="startModal" role="dialog" aria-label="Create your character">
     <div class="modal-card">
       <div class="small">AN INTERACTIVE LIFE STORY · SEASON ONE</div>
       <h1>New Beginnings</h1>
@@ -165,7 +166,7 @@ chapterEnd:{place:"city",location:"SINGAPORE · NIGHTFALL",speaker:"CHAPTER ONE 
 };
 function applyEffects(e={}){for(const k of ["money","energy","grades","confidence","careerReputation"])if(e[k])state[k]=(state[k]||0)+e[k];if(e.noah||e.maya||e.alex||e.sophia){for(const id of ["noah","maya","alex","sophia"])if(e[id])for(const key of ["friendship","romance","trust"])state.relationships[id][key]=clamp(state.relationships[id][key]+(e[id][key]||0));}if(e.flags)Object.assign(state.flags,e.flags);state.money=Math.max(0,state.money);for(const k of ["energy","grades","confidence"])state[k]=clamp(state[k]);}
 function clamp(n){return Math.max(0,Math.min(100,n))}
-function render(id){const s=scenes[id];if(!s)return;state.scene=id;save();$("scene").dataset.place=s.place;$("location").textContent=s.location;$("speaker").textContent=s.speaker;$("dialogue").innerHTML=s.text;$("chapterTop").textContent="CHAPTER 1 · THE FIRST NIGHT";const p=$("person");p.className="person"+(s.who==="maya"||s.who==="sophia"?" female":"")+(s.who==="alex"?" alt":"");$("portraitWrap").style.opacity=s.who==="none"?.18:1;$("portraitWrap").style.transform=s.who==="none"?"translateX(-50%) scale(.86)":"translateX(-50%)";$("choices").innerHTML="";if(s.choices){s.choices.forEach(([label,target])=>{let b=document.createElement("button");b.className="choice";b.textContent=label;b.onclick=()=>choose(target);$("choices").appendChild(b)})}else{let b=document.createElement("button");b.className="choice";b.textContent="Continue";b.onclick=()=>{if(s.effects)applyEffects(s.effects);render(s.next)};$("choices").appendChild(b)}updateStats();}
+function render(id){const s=scenes[id];if(!s)return;state.scene=id;save();$("scene").dataset.place=s.place;$("location").textContent=s.location;$("speaker").textContent=s.speaker;$("dialogue").textContent=s.text;$("chapterTop").textContent="CHAPTER 1 · THE FIRST NIGHT";const p=$("person");p.className="person"+(s.who==="maya"||s.who==="sophia"?" female":"")+(s.who==="alex"?" alt":"");$("portraitWrap").style.opacity=s.who==="none"?.18:1;$("portraitWrap").style.transform=s.who==="none"?"translateX(-50%) scale(.86)":"translateX(-50%)";$("choices").innerHTML="";if(s.choices){s.choices.forEach(([label,target])=>{let b=document.createElement("button");b.className="choice";b.textContent=label;b.onclick=()=>choose(target);$("choices").appendChild(b)})}else{let b=document.createElement("button");b.className="choice";b.textContent="Continue";b.onclick=()=>{if(s.effects)applyEffects(s.effects);render(s.next)};$("choices").appendChild(b)}updateStats();}
 function choose(target){const current=scenes[state.scene];if(current?.effects)applyEffects(current.effects);if(target==="chapter2"){showPanel("chapters");return}if(target==="profilePanel"){showPanel("profile");return}state.history.push({scene:state.scene,choice:target});if(target==="chapter2"){state.chapter=2}render(target)}
 function updateStats(){$("money").textContent="S$"+state.money.toLocaleString();$("energy").textContent=state.energy;$("grades").textContent=state.grades;$("confidence").textContent=state.confidence;}
 function save(){try{localStorage.setItem("newBeginningsSave",JSON.stringify(state))}catch(e){}}
@@ -175,7 +176,8 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 $("startBtn").onclick=()=>{state.name=$("playerName").value.trim()||"Shan";state.age=Math.max(21,Math.min(45,Number($("playerAge").value)||28));state.style=$("styleChoice").value;$("startModal").classList.remove("show");if(state.scene==="arrival"&&!state.history.length)render("arrival");else render(state.scene)};
 $("menuBtn").onclick=()=>showPanel("chapters");$("closePanel").onclick=()=>$("panelModal").classList.remove("show");
 document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>{if(b.dataset.panel==="story"){$("panelModal").classList.remove("show");return}showPanel(b.dataset.panel)});
-load();updateStats();
+load();updateStats();if(state.history.length||state.scene!=="arrival"){$("startModal").classList.remove("show");render(state.scene)}
 </script>
-<script src="v3-art.js"></script>\n</body>
+<script src="v3-art.js"></script>
+</body>
 </html>
