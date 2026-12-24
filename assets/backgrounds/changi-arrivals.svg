@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1500">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#102b42"/><stop offset="1" stop-color="#c78c66"/></linearGradient><linearGradient id="floor" x2="0" y2="1"><stop stop-color="#d8c6ad"/><stop offset="1" stop-color="#718b90"/></linearGradient><linearGradient id="glass" x2="0" y2="1"><stop stop-color="#193e58"/><stop offset="1" stop-color="#5a8d9d"/></linearGradient><pattern id="tile" width="150" height="100" patternUnits="userSpaceOnUse"><path d="M0 0H150M0 0V100" stroke="#fff" stroke-opacity=".16" stroke-width="2"/></pattern></defs>
+<rect width="900" height="1500" fill="#223c52"/><rect width="900" height="890" fill="url(#sky)"/>
+<rect x="55" y="150" width="790" height="690" rx="12" fill="url(#glass)" stroke="#d3e0df" stroke-width="22"/>
+<g fill="#254b62"><path d="M85 650l80-110 44 55 60-170 90 225z"/><path d="M490 660l70-95 60 60 65-185 130 220z"/></g>
+<g fill="#f9c693" opacity=".55"><circle cx="610" cy="350" r="100"/><path d="M125 595h660v14H125z"/></g>
+<g stroke="#d8e6e3" stroke-width="13"><path d="M300 150v690M600 150v690M55 500h790"/></g>
+<rect y="850" width="900" height="650" fill="url(#floor)"/><rect y="850" width="900" height="650" fill="url(#tile)"/>
+<path d="M0 850L450 1500M900 850L450 1500" stroke="#f6e9cf" stroke-opacity=".4" stroke-width="9"/>
+<path d="M0 0h900v130H0z" fill="#f0e3ce"/><path d="M0 125h900v28H0z" fill="#68858d"/><g stroke="#c9b69e" stroke-width="12"><path d="M100 0v140M450 0v140M800 0v140"/></g>
+<g fill="#f5daaa"><ellipse cx="175" cy="150" rx="78" ry="22"/><ellipse cx="725" cy="150" rx="78" ry="22"/></g>
+<path d="M140 840h620v160H140z" fill="#284458"/><rect x="170" y="866" width="560" height="100" rx="8" fill="#1e7580"/><text x="450" y="922" text-anchor="middle" font-size="34" font-family="Arial" font-weight="bold" fill="#f5e9ce" letter-spacing="8">WELCOME TO SINGAPORE</text>
+<g fill="#f0ebdc"><rect x="80" y="1090" width="115" height="75" rx="14"/><rect x="220" y="1090" width="115" height="75" rx="14"/><rect x="565" y="1090" width="115" height="75" rx="14"/><rect x="705" y="1090" width="115" height="75" rx="14"/></g>
+<g stroke="#31495b" stroke-width="14"><path d="M135 1150v115M275 1150v115M620 1150v115M760 1150v115"/></g>
+<path d="M20 1350Q450 1280 880 1350V1500H20Z" fill="#34495a" opacity=".15"/>
+</svg>
