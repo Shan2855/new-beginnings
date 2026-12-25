@@ -18,5 +18,11 @@ window.PLACES = {
   satay: { label: 'Bugis · Satay street', sheet: 'locations', cell: [1, 1], tint: 'warm', blur: 3 },
   prata: { label: 'Bugis · 24-hour prata', sheet: 'locations', cell: [1, 1], tint: 'fluoro', blur: 3 },
   hawker: { label: 'Bugis · Hawker centre', sheet: 'locations', cell: [1, 1], tint: 'day', blur: 3 },
-  bedroom: { label: 'Your room · Bugis', sheet: 'locations', cell: [0, 1], tint: 'late' }
+  bedroom: { label: 'Your room · Bugis', sheet: 'locations', cell: [0, 1], tint: 'late' },
+  mrt: { label: 'MRT · Downtown Line', sheet: 'locations', cell: [1, 0], tint: 'night', blur: 4 },
+  corridor: { label: 'Block 14 · Corridor', sheet: 'locations', cell: [0, 1], tint: 'indoor', blur: 3 },
+  kopitiam: { label: 'Bugis · Kopitiam', sheet: 'locations', cell: [1, 1], tint: 'day', blur: 2 },
+  lawn: { label: 'SMU · Campus Green', sheet: 'locations', cell: [0, 2], tint: 'day' },
+  pool: { label: 'Rooftop · Infinity pool', sheet: 'locations', cell: [1, 0], tint: 'moon', blur: 1 },
+  karaoke: { label: 'Bugis · KTV room', sheet: 'locations', cell: [1, 1], tint: 'neon', blur: 4 }
 };

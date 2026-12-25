@@ -135,7 +135,8 @@
     },
     resume(sv) {
       this.save = sv; this.S = clone(sv.S); this.chStart = sv.chStart || clone(sv.S);
-      if (!sv.pos || !sv.pos.scene) return this.startChapter(sv.pos ? sv.pos.ch : this.S.chapter);
+      const chs = this.story.ch[sv.pos?.ch || this.S.chapter];
+      if (!sv.pos || !sv.pos.scene || !chs || !chs.scenes[sv.pos.scene]) return this.startChapter(sv.pos ? sv.pos.ch : this.S.chapter, true);
       this.scene = sv.pos.scene;
       this.frames = [{ steps: this.story.ch[this.S.chapter].scenes[this.scene], i: sv.pos.i }];
       return true;
@@ -152,6 +153,7 @@
         const s = fr.steps[fr.i++];
         if (s.place) { this.S.place = s.place; ui.place(s.place); }
         if (s.set) Object.assign(this.S.flags, s.set);
+        if (s.inc) this.inc(s.inc);
         if (s.add) this.effects(s.add);
         this.remember(s.memory);
         if (s.toast) ui.toast(s.toast);
@@ -185,6 +187,7 @@
       this.S.picks++;
       if (o.cost) this.effects(Object.fromEntries(Object.entries(o.cost).map(([k, v]) => [k, -v])));
       if (o.set) Object.assign(this.S.flags, o.set);
+      if (o.inc) this.inc(o.inc);
       if (o.add) this.effects(o.add);
       this.remember(o.memory);
       if (o.go) this.load(o.go);
@@ -196,6 +199,7 @@
       chosen.forEach(o => {
         if (o.cost) this.effects(Object.fromEntries(Object.entries(o.cost).map(([k, v]) => [k, -v])));
         if (o.set) Object.assign(this.S.flags, o.set);
+        if (o.inc) this.inc(o.inc);
         if (o.add) this.effects(o.add);
         this.remember(o.memory);
         if (o.then) steps.push(...o.then);
@@ -205,6 +209,7 @@
       this.run();
     },
     noteLocked(n) { this.S.locked += n; },
+    inc(k) { [].concat(k).forEach(f => (this.S.flags[f] = (this.S.flags[f] || 0) + 1)); },
     remember(m) { if (m && !this.S.memories.find(x => x.id === m.id)) { this.S.memories.push({ ...m, ch: this.S.chapter }); this.ui.memory(m); } },
     endChapter() {
       const n = this.S.chapter;
@@ -217,5 +222,5 @@
     }
   };
   window.NB = G;
-  window.STORY = { add: (n, c) => G.add(n, c) };
+  window.STORY = { add: (n, c) => G.add(n, c), scenes: (n, sc) => Object.assign(G.story.ch[n].scenes, sc) };
 })();
