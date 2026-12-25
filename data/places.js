@@ -1,0 +1,22 @@
+/* New Beginnings — places. Places without their own art reuse a related painting with a mood
+   overlay ("tint") until ChatGPT delivers the dedicated background listed in docs/ART_REQUIREMENTS.md. */
+window.PLACES = {
+  airport: { label: 'Singapore · Jewel Changi', sheet: 'locations', cell: [0, 0] },
+  city: { label: 'Singapore · Marina Bay', sheet: 'locations', cell: [1, 0] },
+  room: { label: 'Your apartment · Bugis', sheet: 'locations', cell: [0, 1] },
+  cafe: { label: 'Bugis · Late-night café', sheet: 'locations', cell: [1, 1] },
+  campus: { label: 'SMU · Campus Green', sheet: 'locations', cell: [0, 2] },
+  office: { label: 'Raffles Place · 32nd floor', sheet: 'locations', cell: [1, 2] },
+
+  /* stand-ins (dedicated art requested) */
+  taxi: { label: 'Singapore · On the road', sheet: 'locations', cell: [1, 0], tint: 'night', blur: 2 },
+  hall: { label: 'SMU · Orientation hall', sheet: 'locations', cell: [1, 2], tint: 'indoor' },
+  classroom: { label: 'SMU · Seminar room 3-1', sheet: 'locations', cell: [1, 2], tint: 'indoor' },
+  rooftop: { label: 'Rooftop bar · Marina Bay', sheet: 'locations', cell: [1, 0], tint: 'party' },
+  bay: { label: 'Marina Bay · Promenade', sheet: 'locations', cell: [1, 0], tint: 'moon' },
+  clarke: { label: 'Clarke Quay · Riverside', sheet: 'locations', cell: [1, 0], tint: 'neon' },
+  satay: { label: 'Bugis · Satay street', sheet: 'locations', cell: [1, 1], tint: 'warm', blur: 3 },
+  prata: { label: 'Bugis · 24-hour prata', sheet: 'locations', cell: [1, 1], tint: 'fluoro', blur: 3 },
+  hawker: { label: 'Bugis · Hawker centre', sheet: 'locations', cell: [1, 1], tint: 'day', blur: 3 },
+  bedroom: { label: 'Your room · Bugis', sheet: 'locations', cell: [0, 1], tint: 'late' }
+};

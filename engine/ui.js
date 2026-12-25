@@ -1,0 +1,279 @@
+/* New Beginnings — UI: renders what engine/engine.js asks for. */
+(function () {
+  const G = window.NB, $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const T = s => String(s ?? '').replace(/\{name\}/g, G.S.name);
+  const money = n => 'S$' + Math.round(n).toLocaleString();
+  const LOCK = '<svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>';
+  let mode = 'title', typing = null, curFig = null, bgFlip = false, curPlace = null, phoneWho = null;
+
+  /* ---------- art ---------- */
+  const dims = new Map();
+  function info(url) {
+    if (!dims.has(url)) dims.set(url, new Promise(r => { const im = new Image(); im.onload = () => r({ w: im.naturalWidth, h: im.naturalHeight }); im.onerror = () => r(null); im.src = url; }));
+    return dims.get(url);
+  }
+  function artOf(id, e) {
+    const c = window.CAST[id === 'me' ? 'player' : id];
+    if (!c || !c.art) return null;
+    return c.art[e] || c.art.neutral;
+  }
+  function srcOf(a) { return a.file || window.SHEETS[a.sheet].file; }
+  /* paints a sprite (whole figure) into el */
+  async function paint(el, a) {
+    const url = srcOf(a), d = await info(url);
+    if (!d) { el.style.backgroundImage = 'none'; return; }
+    el.style.backgroundImage = `url("${url}")`;
+    if (a.file) { el.style.aspectRatio = d.w / d.h; el.style.backgroundSize = '100% 100%'; el.style.backgroundPosition = '50% 100%'; return; }
+    const sh = window.SHEETS[a.sheet], [cx, cy] = a.cell;
+    el.style.aspectRatio = (d.w / sh.cols) / (d.h / sh.rows);
+    el.style.backgroundSize = `${sh.cols * 100}% ${sh.rows * 100}%`;
+    el.style.backgroundPosition = `${sh.cols > 1 ? cx / (sh.cols - 1) * 100 : 0}% ${sh.rows > 1 ? cy / (sh.rows - 1) * 100 : 0}%`;
+  }
+  /* head-and-shoulders crop for thumbnails */
+  async function thumb(el, a) {
+    const url = srcOf(a), d = await info(url);
+    if (!d) return;
+    const cols = a.file ? 1 : window.SHEETS[a.sheet].cols, rows = a.file ? 1 : window.SHEETS[a.sheet].rows;
+    const [cx, cy] = a.cell || [0, 0], k = cols * 2.6, bw = k * 72, bh = bw * d.h / d.w;
+    const fx = (cx + 0.5) / cols, fy = (cy + 0.2) / rows;
+    const ox = Math.max(0, Math.min(bw - 72, fx * bw - 36)), oy = Math.max(0, Math.min(bh - 72, fy * bh - 36));
+    el.style.backgroundImage = `url("${url}")`; el.style.backgroundSize = `${bw}px ${bh}px`; el.style.backgroundPosition = `-${ox}px -${oy}px`;
+  }
+  async function paintPlace(tile, tint, id) {
+    const p = window.PLACES[id] || window.PLACES.city, sh = window.SHEETS[p.sheet], url = p.file || sh.file, d = await info(url);
+    if (!d) return;
+    const r = p.file ? d.w / d.h : (d.w / sh.cols) / (d.h / sh.rows);
+    tile.style.backgroundImage = `url("${url}")`;
+    tile.style.width = `max(100cqw, calc(100cqh * ${r}))`; tile.style.aspectRatio = r;
+    if (p.file) { tile.style.backgroundSize = '100% 100%'; tile.style.backgroundPosition = '0 0'; }
+    else { const [cx, cy] = p.cell; tile.style.backgroundSize = `${sh.cols * 100}% ${sh.rows * 100}%`; tile.style.backgroundPosition = `${sh.cols > 1 ? cx / (sh.cols - 1) * 100 : 0}% ${sh.rows > 1 ? cy / (sh.rows - 1) * 100 : 0}%`; }
+    tile.style.filter = p.blur ? `blur(${p.blur}px) brightness(.9)` : '';
+    if (tint) tint.className = 'tint ' + (p.tint || '');
+  }
+
+  /* ---------- HUD ---------- */
+  function hud() {
+    const S = G.S, ch = window.SEASON.chapters[S.chapter - 1] || ['', ''];
+    $('chap').innerHTML = `<b>Chapter ${S.chapter} · ${esc(ch[0])}</b><span>${esc((window.PLACES[S.place] || {}).label || '')}</span>`;
+    $('hMoney').textContent = money(S.stats.money);
+    $('hEnergy').firstElementChild.style.width = S.stats.energy + '%';
+    $('hEnergy').title = 'Energy ' + S.stats.energy;
+  }
+
+  /* ---------- toasts ---------- */
+  function toast(html, cls = '', delay = 0) {
+    setTimeout(() => { const d = document.createElement('div'); d.className = 'tst ' + cls; d.innerHTML = html; const box = $('toasts'); while (box.children.length >= 4) box.firstElementChild.remove(); box.appendChild(d); setTimeout(() => d.remove(), 2900); }, delay);
+  }
+
+  /* ---------- line / dialogue ---------- */
+  function typeText(el, text) {
+    if (typing) clearInterval(typing.t);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = text; typing = null; return; }
+    let i = 0; el.textContent = '';
+    typing = { el, text, t: setInterval(() => { i += 2; el.textContent = text.slice(0, i); if (i >= text.length) { clearInterval(typing.t); typing = null; } }, 15) };
+  }
+  function finishType() { if (!typing) return false; clearInterval(typing.t); typing.el.textContent = typing.text; typing = null; return true; }
+  function showFig(id, e) {
+    const a = artOf(id, e), box = $('spr');
+    if (!a) return hideFig();
+    let fig = box.firstElementChild;
+    if (curFig !== id) { box.innerHTML = '<div class="fig in"></div>'; fig = box.firstElementChild; }
+    fig.className = 'fig' + (curFig !== id ? ' in' : '') + (e ? ' e-' + e : '');
+    if (curFig === id && e) { void fig.offsetWidth; }
+    box.classList.remove('out'); curFig = id;
+    paint(fig, a);
+  }
+  function hideFig() { $('spr').classList.add('out'); curFig = null; }
+  function clearOverlays() { $('choices').classList.add('hide'); $('plan').classList.add('hide'); $('fade').classList.add('hide'); }
+  function phoneOff() { $('phone').classList.add('hide'); $('msgs').innerHTML = ''; phoneWho = null; }
+
+  const UI = {
+    place(id) {
+      if (id === curPlace) return; curPlace = id;
+      const a = $(bgFlip ? 'bgA' : 'bgB'), b = $(bgFlip ? 'bgB' : 'bgA');
+      paintPlace(a, $('tint'), id).then(() => { a.style.opacity = 1; b.style.opacity = 0; });
+      bgFlip = !bgFlip; hud();
+    },
+    line(s) {
+      clearOverlays(); phoneOff();
+      const dlg = $('dlg'), plate = $('plate');
+      dlg.classList.remove('hide', 'narr', 'think');
+      let text;
+      if (s.n != null) { dlg.classList.add('narr'); hideFig(); text = T(s.n); }
+      else if (s.th != null) { dlg.classList.add('think'); showFig('me', s.e); plate.innerHTML = `${esc(G.S.name)} <span style="opacity:.6">· thinking</span>`; text = T(s.th); }
+      else if (s.me != null) { showFig('me', s.e); plate.innerHTML = `<i style="background:${window.CAST.player.color}"></i>${esc(G.S.name)}`; text = T(s.me); }
+      else { const c = window.CAST[s.c] || { name: s.c, color: '#666' }; if (c.art) showFig(s.c, s.e); else hideFig(); plate.innerHTML = `<i style="background:${c.color}"></i>${esc(c.name)}`; text = T(s.t); }
+      mode = 'line'; typeText($('txt'), text);
+    },
+    sms(s) {
+      clearOverlays(); $('dlg').classList.add('hide');
+      const ph = $('phone'), who = s.sms;
+      if (ph.classList.contains('hide')) {
+        ph.classList.remove('hide'); phoneWho = who === 'me' ? null : who;
+        $('phH').innerHTML = `${esc(phoneWho ? window.CAST[phoneWho]?.name || phoneWho : 'Messages')}<span>${phoneWho === 'mum' ? 'Family' : 'Messages'} · now</span>`;
+      } else if (who !== 'me' && !phoneWho) {
+        phoneWho = who; $('phH').innerHTML = `${esc(window.CAST[who]?.name || who)}<span>${who === 'mum' ? 'Family' : 'Messages'} · now</span>`;
+      } else if (who !== 'me' && phoneWho && who !== phoneWho) { phoneWho = '*'; $('phH').innerHTML = 'Notifications<span>Messages · now</span>'; }
+      const b = document.createElement('div');
+      b.className = 'bub' + (who === 'me' ? ' me' : '');
+      if (phoneWho === '*' && who !== 'me') { const n = document.createElement('b'); n.textContent = window.CAST[who]?.name || who; n.style.color = window.CAST[who]?.color || '#555'; b.appendChild(n); }
+      b.appendChild(document.createTextNode(T(s.t)));
+      $('msgs').appendChild(b); $('msgs').scrollTop = 1e6;
+      mode = 'sms';
+    },
+    fade(text) {
+      clearOverlays(); phoneOff();
+      const [main, sub] = T(text).split('|');
+      $('fade').innerHTML = `<div>${esc(main)}${sub ? `<em>${esc(sub)}</em>` : ''}</div><div class="hint">Tap to continue</div>`;
+      $('fade').classList.remove('hide'); mode = 'fade';
+    },
+    choice(s, opts) {
+      phoneOff(); $('fade').classList.add('hide'); $('dlg').classList.add('hide');
+      const el = $('choices'); el.classList.remove('hide');
+      G.noteLocked(opts.filter(x => x.miss.length).length);
+      el.innerHTML = (s.q ? `<div class="q">${esc(T(s.q))}</div>` : '') + opts.map((x, k) => {
+        const o = x.o, lock = x.miss.length;
+        const tags = [];
+        if (o.tag) tags.push(`<span class="tag">${esc(o.tag)}</span>`);
+        if (o.cost) tags.push(`<span class="tag">${Object.entries(o.cost).map(([kk, v]) => kk === 'money' ? '−S$' + v : `−${v} ${G.LABEL[kk] || kk}`).join(' · ')}</span>`);
+        if (o.req && !lock) tags.push(`<span class="tag gold">${Object.keys(o.req).filter(k2 => !['why', 'flag', 'notFlag'].includes(k2)).map(k2 => G.label(k2)).join(' · ') || 'Unlocked'}</span>`);
+        if (lock) tags.push(`<span class="tag">${LOCK}Needs ${x.miss.map(m => esc(m.text) + (m.have != null ? ` (you ${m.have})` : '')).join(', ')}</span>`);
+        return `<button class="opt${lock ? ' lock' : ''}" data-k="${k}" style="animation-delay:${k * 50}ms" ${lock ? 'aria-disabled="true"' : ''}>${esc(T(o.t))}<br>${tags.join('')}</button>`;
+      }).join('');
+      mode = 'choice';
+      el.querySelectorAll('.opt').forEach(b => b.onclick = e => {
+        e.stopPropagation();
+        const x = opts[+b.dataset.k];
+        if (x.miss.length) { toast(`Locked — ${esc(x.miss.map(m => m.text).join(', '))}`, 'fail'); return; }
+        el.classList.add('hide'); G.pick(x.o);
+      });
+    },
+    plan(p, opts) {
+      phoneOff(); $('dlg').classList.add('hide'); hideFig();
+      const el = $('plan'), chosen = new Set(), need = Math.min(p.pick || 1, opts.filter(x => !x.miss.length).length);
+      const fx = o => { const out = []; Object.entries(o.add || {}).forEach(([k, v]) => out.push(`<i class="${v > 0 ? 'up' : 'dn'}">${esc(G.label(k))} ${v > 0 ? '+' : '−'}${Math.abs(v)}</i>`)); Object.entries(o.cost || {}).forEach(([k, v]) => out.push(`<i class="dn">${k === 'money' ? 'S$ −' + v : esc(G.label(k)) + ' −' + v}</i>`)); return out.join(''); };
+      const draw = () => {
+        el.innerHTML = `<h2>${esc(T(p.q || 'Plan your time'))}</h2><p class="sub">${esc(T(p.sub || ''))} Choose ${need}.</p><div class="acts">${opts.map((x, k) => `<button class="act${chosen.has(k) ? ' on' : ''}" data-k="${k}" ${x.miss.length ? 'disabled' : ''}><b>${esc(T(x.o.t))}</b><span>${esc(T(x.o.desc || ''))}${x.miss.length ? `<br>${LOCK.replace('<svg', '<svg style="width:12px;height:12px;stroke:#c9b38e;fill:none;stroke-width:2"')} Needs ${esc(x.miss.map(m => m.text).join(', '))}` : ''}</span><span class="fx">${fx(x.o)}</span></button>`).join('')}</div><button class="btn" id="planGo" ${chosen.size === need ? '' : 'disabled style="opacity:.5"'}>Lock in my plan</button>`;
+        el.querySelectorAll('.act').forEach(b => b.onclick = () => { const k = +b.dataset.k; if (chosen.has(k)) chosen.delete(k); else if (chosen.size < need) chosen.add(k); else { chosen.delete([...chosen][0]); chosen.add(k); } draw(); });
+        $('planGo').onclick = () => { if (chosen.size !== need) return; el.classList.add('hide'); G.planDone([...chosen].map(k => opts[k].o)); };
+      };
+      draw(); el.classList.remove('hide'); el.scrollTop = 0; mode = 'plan';
+    },
+    checkResult(r, spec) {
+      toast(`${esc(spec.label || r.label)} check · ${r.score} vs ${r.dc} · <b>${r.pass ? 'Passed' : 'Failed'}</b>`, r.pass ? 'big' : 'fail');
+    },
+    memory(m) { toast(`Memory saved · ${esc(T(m.t))}`, 'big', 300); },
+    toast(t) { toast(esc(T(t)), 'big'); },
+    changes(list) {
+      list.forEach((c, i) => toast(`${esc(c.label)} <span class="${c.d > 0 ? 'up' : 'dn'}">${c.key === 'money' ? (c.d > 0 ? '+' : '−') + money(Math.abs(c.d)).slice(2) : (c.d > 0 ? '+' : '−') + Math.abs(c.d)}</span>`, c.rel ? 'rel' : '', i * 140));
+      hud();
+    },
+    end(n, before, after) {
+      mode = 'end'; phoneOff(); clearOverlays(); $('dlg').classList.add('hide'); hideFig(); $('toasts').innerHTML = '';
+      const S = after, ch = window.SEASON.chapters[n - 1];
+      const rows = G.STATS.map(k => { const d = S.stats[k] - before.stats[k]; return `<div class="delta"><span>${G.LABEL[k]}</span><span class="${d >= 0 ? 'up' : 'dn'}">${k === 'money' ? money(S.stats[k]) : S.stats[k]} ${d ? `(${d > 0 ? '+' : '−'}${k === 'money' ? money(Math.abs(d)).slice(2) : Math.abs(d)})` : ''}</span></div>`; }).join('');
+      const rel = window.PEOPLE.map(id => { const a = S.rel[id], b = before.rel[id] || { friendship: 0, romance: 0, trust: 0 }; const parts = G.AXES.map(ax => ({ ax, d: a[ax] - b[ax] })).filter(x => x.d); return parts.length ? `<div class="delta"><span>${esc(window.CAST[id].name)}</span><span>${parts.map(x => `<span class="${x.d > 0 ? 'up' : 'dn'}">${x.ax} ${x.d > 0 ? '+' : '−'}${Math.abs(x.d)}</span>`).join(' · ')}</span></div>` : ''; }).join('');
+      const mems = S.memories.filter(m => m.ch === n);
+      const hasNext = !!G.story.ch[n + 1], lk = S.locked - (before.locked || 0);
+      sheet(`<h2>Chapter ${n} complete</h2><p class="lede">${esc(ch[0])} · ${S.picks - (before.picks || 0)} decision${S.picks - (before.picks || 0) === 1 ? "" : "s"} made</p>
+        ${lk ? `<div class="callout">You passed ${lk} locked choice${lk > 1 ? 's' : ''} this time. Different relationships, skills and decisions open different paths — replay to find them.</div>` : ''}
+        <h3>Where you stand</h3>${rows}
+        ${rel ? `<h3>Relationships</h3>${rel}` : ''}
+        ${mems.length ? `<h3>Memories</h3>${mems.map(m => `<div class="mem"><b>${esc(T(m.t))}</b><span>${esc(T(m.d || ''))}</span></div>`).join('')}` : ''}
+        <div style="display:grid;gap:10px;margin-top:18px">
+          ${hasNext ? `<button class="btn" id="eNext">Play Chapter ${n + 1}</button>` : `<div class="callout" style="margin:0">Chapter ${n + 1}: ${esc((window.SEASON.chapters[n] || [''])[0])} is in development.</div>`}
+          <button class="btn alt" id="eReplay">Replay Chapter ${n}</button>
+          <button class="btn alt" id="eTitle">Title screen</button></div>`, true);
+      if (hasNext) $('eNext').onclick = () => { closeSheet(); begin(n + 1); };
+      $('eReplay').onclick = () => { closeSheet(); begin(n, true); };
+      $('eTitle').onclick = () => { closeSheet(); title(); };
+    }
+  };
+  G.ui = UI;
+
+  function advance() {
+    if (mode === 'line') { if (finishType()) return; G.run(); }
+    else if (mode === 'fade' || mode === 'sms') G.run();
+  }
+
+  /* ---------- panels ---------- */
+  function sheet(html, sticky) { $('panel').innerHTML = html; $('sheet').classList.remove('hide'); $('sheet').dataset.sticky = sticky ? 1 : ''; $('panel').scrollTop = 0; }
+  function closeSheet() { $('sheet').classList.add('hide'); }
+  const statRow = (lab, v, max, cls = '', txt) => `<div class="st"><span>${lab}</span><div class="bar ${cls}"><i style="width:${Math.min(100, v / max * 100)}%"></i></div><span class="v">${txt ?? v}</span></div>`;
+  function panel(which) {
+    const S = G.S;
+    if (which === 'profile') {
+      sheet(`<h2>${esc(S.name)}</h2><p class="lede">Age ${S.age} · ${esc(G.STYLES[S.style]?.label || '')} · SMU MBA · Chapter ${S.chapter}</p>
+        ${statRow('Money', Math.min(S.stats.money, 8000), 8000, '', money(S.stats.money))}${['energy', 'grades', 'confidence', 'career'].map(k => statRow(G.LABEL[k], S.stats[k], 100)).join('')}
+        <h3>How this works</h3><p class="lede">Energy runs down with late nights and comes back with rest. Some choices cost money or energy. Others only open when a skill or relationship is high enough.</p>
+        <button class="btn alt" data-x>Back to story</button>`);
+    } else if (which === 'people') {
+      sheet(`<h2>Your people</h2><p class="lede">Friendship, romance and trust are separate. Someone can adore you and still not trust you.</p>
+        ${window.PEOPLE.map(id => { const c = window.CAST[id], r = S.rel[id]; return `<div class="person"><div class="thumb" data-thumb="${id}"></div><div><b style="color:#fff3dc">${esc(c.name)}</b><div class="role">${esc(c.role || '')}</div>${statRow('Friendship', r.friendship, 100, '', r.friendship)}${statRow('Romance', r.romance, 100, 'rom', r.romance)}${statRow('Trust', r.trust, 100, 'tru', r.trust)}</div></div>`; }).join('')}
+        <button class="btn alt" data-x style="margin-top:14px">Back to story</button>`);
+      document.querySelectorAll('[data-thumb]').forEach(el => thumb(el, artOf(el.dataset.thumb, 'neutral')));
+    } else if (which === 'journal') {
+      sheet(`<h2>Journal</h2><p class="lede">Moments that shaped your story.</p>${S.memories.length ? S.memories.slice().reverse().map(m => `<div class="mem"><b>${esc(T(m.t))}</b><span>Chapter ${m.ch}${m.d ? ' · ' + esc(T(m.d)) : ''}</span></div>`).join('') : '<p class="lede">Nothing yet. Go live a little.</p>'}<button class="btn alt" data-x>Back to story</button>`);
+    } else if (which === 'chapters') {
+      const sv = G.save || G.readSave(), reached = sv?.S?.chapter || 1, done = sv?.S?.done || [];
+      sheet(`<h2>${esc(window.SEASON.title)}</h2><p class="lede">Replay any chapter you have reached — your choices there replace the later save.</p>${window.SEASON.chapters.map(([t, b], i) => { const n = i + 1, has = !!G.story.ch[n], ok = has && n <= reached; return `<button class="chap ${done.includes(n) ? 'done' : ok ? '' : 'lock'}" data-ch="${n}" ${ok ? '' : 'disabled'}><div class="no">${n}</div><div><b>${esc(t)}</b><span>${has ? esc(b) : 'In development · ' + esc(b)}</span></div></button>`; }).join('')}<button class="btn alt" data-x>Close</button>`);
+      document.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { closeSheet(); begin(+b.dataset.ch, true); });
+    }
+  }
+
+  /* ---------- title & flow ---------- */
+  let style = 'classic';
+  function title() {
+    mode = 'title';
+    $('game').classList.add('hide'); $('title').classList.remove('hide');
+    paintPlace($('tTile'), null, 'airport');
+    paint($('tFig'), artOf('me', 'neutral'));
+    const sv = G.readSave(), legacy = G.legacyProfile();
+    const prof = sv?.S || legacy;
+    if (prof) { $('pName').value = prof.name || 'Shan'; $('pAge').value = prof.age || 28; style = prof.style || style; }
+    $('styles').innerHTML = Object.entries(G.STYLES).map(([k, s]) => `<button class="${k === style ? 'on' : ''}" data-s="${k}"><b>${s.label}</b>${s.blurb}</button>`).join('');
+    $('styles').querySelectorAll('button').forEach(b => b.onclick = () => { style = b.dataset.s; title(); });
+    $('bCont').classList.toggle('hide', !sv?.S);
+    $('bCont').textContent = sv?.S && !G.story.ch[sv.S.chapter] ? 'Replay a chapter' : 'Continue my story';
+    $('bStart').textContent = sv?.S ? 'Start a new story' : 'Start my story';
+    $('bStart').classList.toggle('alt', !!sv?.S);
+  }
+  function openGame() { $('title').classList.add('hide'); $('game').classList.remove('hide'); curPlace = null; curFig = null; }
+  function chapterCard(n) {
+    const ch = window.SEASON.chapters[n - 1];
+    $('dlg').classList.add('hide'); hideFig();
+    $('fade').innerHTML = `<div><small>Chapter ${n}</small>${esc(ch[0])}<em>${esc(ch[1])}</em></div><div class="hint">Tap to begin</div>`;
+    $('fade').classList.remove('hide'); mode = 'fade';
+  }
+  function begin(n, replay) {
+    openGame();
+    if (!G.startChapter(n, replay)) return;
+    UI.place(G.S.place || 'airport'); hud(); chapterCard(n); G.checkpoint();
+  }
+  $('bStart').onclick = () => {
+    const sv = G.readSave();
+    if (sv?.S && !$('bStart').dataset.sure) { $('bStart').dataset.sure = 1; $('bStart').textContent = 'Tap again to erase your save'; return; }
+    delete $('bStart').dataset.sure;
+    const name = $('pName').value.trim().replace(/[{}<>]/g, '').slice(0, 18) || 'Shan';
+    G.newGame({ name, age: Math.max(21, Math.min(45, +$('pAge').value || 28)), style });
+    begin(1);
+  };
+  $('bCont').onclick = () => {
+    const sv = G.readSave(); if (!sv?.S) return;
+    if (!G.story.ch[sv.S.chapter]) { G.save = sv; G.S = G.clone(sv.S); panel('chapters'); return; }
+    openGame();
+    G.resume(sv);
+    if (!sv.pos?.scene) { UI.place(G.S.place); hud(); chapterCard(G.S.chapter); return; }
+    UI.place(G.S.place || 'airport'); hud(); G.run();
+  };
+  ['tap', 'dlg', 'phone', 'fade'].forEach(id => $(id).addEventListener('click', advance));
+  document.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && mode !== 'title' && !['INPUT', 'BUTTON'].includes(document.activeElement.tagName)) { e.preventDefault(); advance(); } });
+  $('bMenu').onclick = () => panel('chapters');
+  $('hStats').onclick = () => panel('profile');
+  document.querySelectorAll('#nav [data-p]').forEach(b => b.onclick = () => b.dataset.p === 'story' ? closeSheet() : panel(b.dataset.p));
+  $('sheet').addEventListener('click', e => { if (e.target.closest('[data-x]') || (e.target.id === 'sheet' && !$('sheet').dataset.sticky)) closeSheet(); });
+
+  window.NBUI = { advance, panel, begin, title };
+  title();
+})();
