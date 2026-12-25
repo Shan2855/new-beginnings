@@ -160,6 +160,25 @@
       };
       draw(); el.classList.remove('hide'); el.scrollTop = 0; mode = 'plan';
     },
+    /* weekly schedule: spread N slots across activities (each with a max), effects shown per slot */
+    week(w, opts) {
+      phoneOff(); $('dlg').classList.add('hide'); hideFig();
+      const el = $('plan'), total = w.slots, n = opts.map(() => 0);
+      const fx = o => { const out = []; Object.entries(o.add || {}).forEach(([k, v]) => out.push(`<i class="${v > 0 ? 'up' : 'dn'}">${esc(G.label(k))} ${v > 0 ? '+' : '−'}${Math.abs(v)}</i>`)); Object.entries(o.cost || {}).forEach(([k, v]) => out.push(`<i class="dn">${k === 'money' ? 'S$ −' + v : esc(G.label(k)) + ' −' + v}</i>`)); return out.join(''); };
+      const used = () => n.reduce((a, b) => a + b, 0);
+      const draw = () => {
+        const left = total - used();
+        el.innerHTML = `<h2>${esc(T(w.q || 'Plan your week'))}</h2><p class="sub">${esc(T(w.sub || ''))}</p>
+          <div class="wkbar"><b>${left}</b> of ${total} slots left <span>Effects are per slot</span></div>
+          <div class="wk">${opts.map((x, k) => { const max = Math.min(x.o.max || total, total); const lock = x.miss.length; return `<div class="wkrow${n[k] ? ' on' : ''}${lock ? ' lock' : ''}">
+            <div class="wkt"><b>${esc(T(x.o.t))}</b><span>${esc(T(x.o.desc || ''))}${lock ? ` · ${LOCK.replace('<svg', '<svg style="width:12px;height:12px;stroke:#c9b38e;fill:none;stroke-width:2"')} Needs ${esc(x.miss.map(m => m.text).join(', '))}` : ''}</span><span class="fx">${fx(x.o)}</span></div>
+            <div class="wkc"><button data-k="${k}" data-d="-1" ${!n[k] ? 'disabled' : ''} aria-label="Fewer">−</button><output>${n[k]}${max < total ? `<small>/${max}</small>` : ''}</output><button data-k="${k}" data-d="1" ${lock || n[k] >= max || !left ? 'disabled' : ''} aria-label="More">+</button></div></div>`; }).join('')}</div>
+          <button class="btn" id="wkGo" ${left ? 'disabled style="opacity:.5"' : ''}>${left ? `Fill ${left} more slot${left > 1 ? 's' : ''}` : 'Lock in my week'}</button>`;
+        el.querySelectorAll('.wkc button').forEach(b => b.onclick = () => { const k = +b.dataset.k; n[k] = Math.max(0, n[k] + +b.dataset.d); const st = el.scrollTop; draw(); el.scrollTop = st; });
+        $('wkGo').onclick = () => { if (used() !== total) return; el.classList.add('hide'); G.weekDone(opts.map((x, k) => ({ o: x.o, n: n[k] }))); };
+      };
+      draw(); el.classList.remove('hide'); el.scrollTop = 0; mode = 'plan';
+    },
     checkResult(r, spec) {
       toast(`${esc(spec.label || r.label)} check · ${r.score} vs ${r.dc} · <b>${r.pass ? 'Passed' : 'Failed'}</b>`, r.pass ? 'big' : 'fail');
     },

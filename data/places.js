@@ -24,5 +24,12 @@ window.PLACES = {
   kopitiam: { label: 'Bugis · Kopitiam', sheet: 'locations', cell: [1, 1], tint: 'day', blur: 2 },
   lawn: { label: 'SMU · Campus Green', sheet: 'locations', cell: [0, 2], tint: 'day' },
   pool: { label: 'Rooftop · Infinity pool', sheet: 'locations', cell: [1, 0], tint: 'moon', blur: 1 },
-  karaoke: { label: 'Bugis · KTV room', sheet: 'locations', cell: [1, 1], tint: 'neon', blur: 4 }
+  karaoke: { label: 'Bugis · KTV room', sheet: 'locations', cell: [1, 1], tint: 'neon', blur: 4 },
+  kitchen: { label: "Bugis · Rosie's Kitchen", sheet: 'locations', cell: [1, 1], tint: 'warm', blur: 2 },
+  stall: { label: 'Toa Payoh · Hawker centre', sheet: 'locations', cell: [1, 1], tint: 'day', blur: 3 },
+  boardroom: { label: 'Harbourline Capital · 40th floor', sheet: 'locations', cell: [1, 2] },
+  club: { label: 'Tanglin · Members club', sheet: 'locations', cell: [1, 2], tint: 'warm', blur: 2 },
+  library: { label: 'SMU · Library, level 4', sheet: 'locations', cell: [0, 2], tint: 'indoor', blur: 2 },
+  menon_office: { label: "SMU · Prof. Menon's office", sheet: 'locations', cell: [1, 2], tint: 'indoor', blur: 3 },
+  laksa: { label: 'Katong · Laksa stalls', sheet: 'locations', cell: [1, 1], tint: 'day', blur: 2 }
 };

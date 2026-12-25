@@ -61,15 +61,32 @@ They speak now, but without a sprite. Each file arriving makes them appear autom
 
 **Supporting cast for Chapter 1: 4 + 3 + 2 + 3 + 3 = 15 files.** Same canvas and framing rules as the main cast.
 
-### Coming in Chapters 2–3 (P2)
+### Chapter 2 cast (P1 for Chapter 2 — the chapter is playable now; these replace the name-plate-only fallback)
+
+Chapter 2 is scripted. Until a file exists, these characters speak with a coloured name plate and no portrait,
+which works but feels thin. Ordered by screen time.
+
+| id | Who | Look | Expressions | Scenes | P |
+|---|---|---|---|---|---|
+| `valentina` | Valentina, 30, first-year from Bogotá, ex-live-events producer | Curly hair, bold gold earrings, sequins at all times, huge smile | neutral, laugh, flirty, shy (`sad` key) | Sunday text, recruiting, the karaoke birthday, the S$480 bill | P1 |
+| `kenji` | Kenji, 31, first-year from Osaka, ex-analyst | Neat shirt buttoned to the top, round glasses, laser pointer clipped to pocket, laptop under arm | neutral, smile, serious | Menon's class (the matrix), the spreadsheet, recruiting, the karaoke mic-off | P1 |
+| `junhao` | Jun Hao, 32, first-year, ex-army captain | Athletic, buzz cut, dragon-boat team T-shirt, very upright posture | neutral, smile (rare), angry | River run, recruiting (pull-ups), karaoke | P1 |
+| `mrstan` | Mrs. Tan, 58, Sophia's mother, runs an economic-rice stall | Apron, hair net, ladle, sharp eyes, warm but formidable | neutral, smile, angry | Sunday at the stall (Sophia route) | P1 |
+| `arjun` | Arjun Rao, 38, VP at Harbourline | Perfect navy suit, no tie, expensive watch, unreadable face | neutral, smirk, serious | Thursday interview | P1 |
+| `ong` | Prof. Ong, 50s, marketing professor | Bright scarf, reading glasses on a chain, holds a jar of chilli | neutral, laugh | Tuesday pricing class | P2 |
+| `daniel` | Daniel Ho, 34, Strand & Pike engagement manager | Tired consultant, rolled sleeves, loosened tie, lanyard, kind eyes | neutral, smile | Thursday Strand chat | P2 |
+| `wendy` | Wendy, 40s, career office | Cardigan, lanyard, coffee mug that says 'You've got this' | neutral, smile | Thursday recovery path | P2 |
+| `ethan` | Ethan, 19, undergrad you tutor | Hoodie that says 'I CAN'T EVEN', backpack, earbuds | neutral, laugh | Monday tutoring | P3 |
+| `ktv` | KTV manager | Polo shirt, clipboard, very tired | neutral, angry | Karaoke | P3 |
+
+**Chapter 2 cast: 4 + 3 + 3 + 3 + 3 + 2 + 2 + 2 + 2 + 2 = 26 files** (P1 alone: 16). Riya texts only and needs no art.
+
+### Still coming in Chapter 3 (P2)
 
 | id | Who | Look | Expressions |
 |---|---|---|---|
-| `valentina` | First-year from Bogotá, party organiser | Curly hair, bold earrings, sequins at all times | neutral, laugh, flirty |
-| `junhao` | First-year, ex-army officer, dragon-boat captain | Athletic, buzz cut, team T-shirt, whistle | neutral, smile, angry |
-| `daniel` | Strand & Pike engagement manager, alumnus | Tired consultant, rolled sleeves, lanyard, kind eyes | neutral, smile |
-| `mrstan` | Sophia's mother, hawker | Apron, hair net, ladle, warm but formidable | neutral, smile |
-
+| `lena` | Lena, ex-nurse from Manila (underdog teammate) | Calm, hair tied back, cardigan, notebook | neutral, smile |
+| `omar` | Omar, ex-teacher from Cairo (underdog teammate) | Warm, beard, chinos, marker in hand | neutral, smile |
 ### Outfits (P2 — Chapter 1 works without them)
 
 Suffix the outfit before the expression, e.g. `maya_party_flirty.webp`. Deliver `neutral`, `smile`, `flirty` for each.
@@ -108,19 +125,22 @@ replaces a stand-in the moment its file exists (the code change is one line in `
 | `lawn` | Lunch on the Green | Campus lawn with white tents, buffet tables, a big shady tree | Midday | P1 |
 | `pool` | Party: the notebook | Rooftop infinity pool at night, loungers, skyline, someone fully clothed in the water | Night | P1 |
 | `hawker` | Later chapters | Hawker centre, stalls, crowds, ceiling fans | Day | P2 |
-| `library` | Ch 2 study | University library, tall windows, study pods | Day | P2 |
+| `library` | Ch 2 Sophia Sunday, spreadsheet, recruiting, Friday team room, midnight study | University library, tall windows, glass study pods, level 4 at night with humming lights | Day / Night | P1 |
 | `mrt` | Ch 2 commute | MRT train carriage, standing passengers | Day | P2 |
 | `interview` | Ch 6 / Ch 9 | Glass meeting room, city view, corporate | Day | P2 |
 | `beach` | Ch 8 weekend | Island beach at golden hour | Sunset | P3 |
-| `karaoke` | Ch 2 karaoke night | Private KTV room, neon, sofa, two mics, screen with lyrics | Night | P2 |
-| `kitchen` | Ch 2 Rosie's Kitchen | Old hawker kitchen behind a shuttered stall: steel counters, giant woks, dust sheets, one working light | Day | P2 |
-| `stall` | Ch 3 Toa Payoh | Economic-rice stall in a busy hawker centre, trays of dishes, Mrs. Tan with a ladle | Morning | P2 |
-| `boardroom` | Ch 2 Harbourline interview | Glass meeting room, 40th floor, Marina Bay view, two chairs, one water glass | Day | P2 |
+| `karaoke` | Ch 2 Valentina's birthday | Private KTV room, neon, sofa, two mics, screen with lyrics | Night | P1 |
+| `kitchen` | Ch 2 Rosie's Kitchen (Noah route, kitchen nights) | Old hawker kitchen behind a shuttered stall: steel counters, giant woks, dust sheets, one working light; a framed photo of a laughing man above the stove | Day / Night | P1 |
+| `stall` | Ch 2 Sunday at the Tans' stall (Sophia route) | Economic-rice stall in a busy hawker centre, trays of dishes, Mrs. Tan with a ladle; queue of aunties | Morning | P1 |
+| `boardroom` | Ch 2 Harbourline interview | Glass meeting room, 40th floor, Marina Bay view, two chairs, one water glass | Day | P1 |
 | `gamenight` | Ch 3 game night | Small living room, board game chaos, snacks, fairy lights, people mid-argument | Night | P2 |
 | `river` | Ch 3 dragon-boat tryouts | Kallang River at dawn, dragon boats, paddles, mist | Dawn | P2 |
 | `fintech` | Ch 3 Pinnacle Pay office | Flashy start-up office: neon logo, bean bags, a gong, glass walls | Day | P2 |
+| `laksa` | Ch 2 Alex route Sunday | Katong street: three laksa stalls in a row, Peranakan shophouses, bowls on a steel table | Morning | P1 |
+| `club` | Ch 2 Marcus breakfast | Colonial members' club dining room: ceiling fans, white tablecloths, rattan chairs, gliding waiters | Morning | P1 |
+| `menon_office` | Ch 2 office hours | Professor's office: floor-to-ceiling books, one thriving plant, a framed photo with a minister | Day | P2 |
 
-**Count for Chapter 1 (P1): 14 backgrounds** (9 from Milestone 1 + 5 new). Chapters 2–3 add 7 (P2).
+**Count for Chapter 1 (P1): 14 backgrounds** (9 from Milestone 1 + 5 new). **Chapter 2 adds 7 P1** (`library`, `karaoke`, `kitchen`, `stall`, `boardroom`, `laksa`, `club`) and 1 P2 (`menon_office`). Chapter 2 also reuses `kopitiam`, `bedroom`, `classroom`, `lawn`, `corridor`, `satay`, `prata`, `bay`. Chapter 3 adds `gamenight`, `river`, `fintech`.
 
 ## 4. UI art (optional, P2)
 

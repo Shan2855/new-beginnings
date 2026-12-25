@@ -16,13 +16,14 @@
       if (s.check) { walk(s.check.pass, at + '.pass'); walk(s.check.fail, at + '.fail'); }
       (s.choice || []).forEach((o, k) => { if (o.go) { if (!ch.scenes[o.go]) errs.push(`${at}.opt${k}: go '${o.go}' missing`); seen.add(o.go); } walk(o.then, `${at}.opt${k}`); });
       ((s.plan && s.plan.options) || []).forEach((o, k) => walk(o.then, `${at}.plan${k}`));
+      ((s.week && s.week.options) || []).forEach((o, k) => walk(o.then, `${at}.week${k}`));
     });
     Object.entries(ch.scenes).forEach(([id, steps]) => walk(steps, id));
     Object.keys(ch.scenes).forEach(id => { if (!seen.has(id)) errs.push(`scene '${id}' unreachable`); });
     return errs;
   }
 
-  function play(seed, n = 1) {
+  function play(seed, n = 1, prep) {
     const r = rng(seed), pickOne = a => a[Math.floor(r() * a.length)];
     let next = null, done = false, steps = 0, lines = 0;
     const log = { seed, path: [], errors: [], words: 0 };
@@ -42,23 +43,37 @@
         while (chosen.length < Math.min(p.pick || 1, ok.length)) { const o = pickOne(ok); if (!chosen.includes(o)) chosen.push(o); }
         next = () => G.planDone(chosen);
       },
+      week(w, opts) {
+        const n = opts.map(() => 0); let left = w.slots, guard = 0;
+        while (left && guard++ < 500) { const k = Math.floor(r() * opts.length), x = opts[k]; if (x.miss.length || n[k] >= Math.min(x.o.max || w.slots, w.slots)) continue; n[k]++; left--; }
+        if (left) log.errors.push(`week not fillable in ${G.scene}`);
+        next = () => G.weekDone(opts.map((x, k) => ({ o: x.o, n: n[k] })));
+      },
       end() { done = true; next = null; }
     };
     try {
       G.newGame({ name: 'Tester', age: 28, style: pickOne(Object.keys(G.STYLES)) });
-      G.startChapter(n); G.run();
-      while (next && steps++ < 4000) { const f = next; next = null; f(); }
-      if (!done) log.errors.push(`did not reach the end (stopped in ${G.scene})`);
+      if (prep) prep(G.S, r);
+      /* play every earlier chapter first so carry-over flags are real; measure only chapter n */
+      for (let c = 1; c <= n; c++) {
+        if (c === n) { lines = 0; log.words = 0; log.path = []; }
+        done = false; steps = 0;
+        G.startChapter(c); G.run();
+        while (next && steps++ < 6000) { const f = next; next = null; f(); }
+        if (!done) { log.errors.push(`ch${c}: did not reach the end (stopped in ${G.scene})`); break; }
+      }
     } catch (e) { log.errors.push(e.stack || String(e)); }
     G.ui = real;
     log.lines = lines; log.minutes = Math.round(log.words / 200 + log.path.length * 0.15);
-    log.night = G.S.flags.ch1_night; log.kiss = !!G.S.flags.ch1_kiss; log.stats = { ...G.S.stats }; log.memories = G.S.memories.length;
+    const F = G.S.flags;
+    log.night = n === 2 ? F.ch2_end : F.ch1_night; log.kiss = !!(n === 2 ? F.ch2_kiss : F.ch1_kiss); log.stats = { ...G.S.stats }; log.memories = G.S.memories.length;
+    log.flags = F;
     return log;
   }
 
-  function run(count = 40, n = 1) {
+  function run(count = 40, n = 1, prep) {
     const key = 'nb_engine_v1', backup = localStorage.getItem(key);
-    const runs = []; for (let i = 1; i <= count; i++) runs.push(play(i * 7919, n));
+    const runs = []; for (let i = 1; i <= count; i++) runs.push(play(i * 7919, n, prep));
     if (backup == null) localStorage.removeItem(key); else localStorage.setItem(key, backup);
     const fails = runs.filter(x => x.errors.length);
     const tally = k => runs.reduce((a, x) => ((a[x[k]] = (a[x[k]] || 0) + 1), a), {});
@@ -71,6 +86,6 @@
     };
   }
 
-  window.NBTEST = { lint, play, run, all: () => ({ lint: lint(1), play: run(60, 1) }) };
+  window.NBTEST = { lint, play, run, all: () => ({ lint1: lint(1), lint2: G.story.ch[2] ? lint(2) : 'none', ch1: run(60, 1), ch2: G.story.ch[2] ? run(60, 2) : 'none' }) };
   console.log('NBTEST ready: NBTEST.all()');
 })();

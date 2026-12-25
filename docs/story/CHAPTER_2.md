@@ -1,6 +1,6 @@
 # Chapter 2 — Cold Call
 
-Detailed storyline for scripting. Status: draft for review by the owner and ChatGPT. Target 20–30 min per route.
+Detailed storyline. **Status: scripted and playable** in `story/ch2*.js` (Sunday `ch2.js`, Monday–Tuesday `ch2_week.js`, Wednesday–Thursday `ch2_karaoke.js`, Friday `ch2_friday.js`, scheduled-week scenes `ch2_days.js`, budget + team meeting + Monday morning + vote campaign `ch2_life.js`, pricing class `ch2_class.js`). The script adds to this outline: a Sunday budget with Noah, a Tuesday pricing case on Noah's chilli, scenes for each scheduled activity, a midnight-library / prata alternative for karaoke skippers, a Thursday-night debrief, a Friday vote campaign and the first team meeting (pitch angle). Estimated 17–25 min per route by the harness (reading at 200 wpm, 9 s per decision).
 
 **Timeframe:** Sunday → Friday of week one.
 **Logline:** You have six days to survive Menon's cold call on Marcus Wee's company, build a team that can beat

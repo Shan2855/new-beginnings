@@ -153,6 +153,7 @@
         const s = fr.steps[fr.i++];
         if (s.place) { this.S.place = s.place; ui.place(s.place); }
         if (s.set) Object.assign(this.S.flags, s.set);
+        if (s.run) { try { Function("S", s.run)(this.S); } catch (e) { console.warn("run", s.run, e); } }
         if (s.inc) this.inc(s.inc);
         if (s.add) this.effects(s.add);
         this.remember(s.memory);
@@ -175,6 +176,7 @@
         if (s.end) return this.endChapter();
         if (s.choice) return ui.choice(s, this.options(s.choice));
         if (s.plan) return ui.plan(s.plan, s.plan.options.map(o => ({ o, miss: unmet(this.S, o.req).concat(affordable(this.S, o.cost)) })));
+        if (s.week) return ui.week(s.week, s.week.options.filter(o => !o.if || cond(this.S, o.if)).map(o => ({ o, miss: unmet(this.S, o.req).concat(affordable(this.S, o.cost)) })));
         if (s.fade) return ui.fade(s.fade);
         if (s.sms) return ui.sms(s);
         if (s.n != null || s.c || s.me != null || s.th != null) return ui.line(s);
@@ -188,10 +190,27 @@
       if (o.cost) this.effects(Object.fromEntries(Object.entries(o.cost).map(([k, v]) => [k, -v])));
       if (o.set) Object.assign(this.S.flags, o.set);
       if (o.inc) this.inc(o.inc);
+      if (o.run) { try { Function("S", o.run)(this.S); } catch (e) { console.warn("run", o.run, e); } }
       if (o.add) this.effects(o.add);
       this.remember(o.memory);
       if (o.go) this.load(o.go);
       else if (o.then && o.then.length) this.frames.push({ steps: o.then, i: 0 });
+      this.run();
+    },
+    /* weekly schedule: counts = [{o, n}] — effects scale with slots spent, scenes play once per activity */
+    weekDone(counts) {
+      const steps = [], total = {};
+      const sum = (obj, m) => Object.entries(obj || {}).forEach(([k, v]) => (total[k] = (total[k] || 0) + v * m));
+      counts.forEach(({ o, n }) => {
+        if (!n) return;
+        sum(o.cost, -n); sum(o.add, n);
+        if (o.set) Object.assign(this.S.flags, o.set);
+        if (o.id) this.S.flags['wk_' + o.id] = n;
+        if (o.then) steps.push(...o.then);
+      });
+      this.effects(total); /* one net change per stat, so the week shows one set of toasts */
+      this.S.picks += 1;
+      if (steps.length) this.frames.push({ steps, i: 0 });
       this.run();
     },
     planDone(chosen) {

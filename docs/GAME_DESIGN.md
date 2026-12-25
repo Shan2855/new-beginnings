@@ -94,7 +94,7 @@ Chapter 1 teaches the basics. Each later chapter adds one system, so nothing ove
 | Chapter | New system | What it does |
 |---|---|---|
 | 1 | Stats, relationships, gated choices, checks, planner, activity hub, memories | The foundation (done) |
-| 2 | **Weekly schedule** | Plan a week: classes, study, work, social, rest. Skipping class has consequences. |
+| 2 | **Weekly schedule** (done) | Spend 8 or 10 slots on case reading, recruiting, interview prep, office hours, tutoring, the kitchen, the fellowship case, study group, gym, a call home or rest. Effects scale per slot; each activity unlocks its own scene later in the week; skipping karaoke buys two extra slots. First budget (phone plan, gym, side income) introduced on Sunday. |
 | 3 | **Phone and messages hub** | Optional text conversations between scenes; people text first, including about each other |
 | 4 | **Budget and lifestyle** | Monthly bills, spending categories, lifestyle upgrades (a better room, gym membership, outfits) |
 | 5 | **Skills** | Named skills that grow with use: Finance, Strategy, Pitching, Cooking, Charm, Fitness; they unlock options |
@@ -125,7 +125,7 @@ Every chapter mixes at least **four of these six strands**, and no more than 40%
 | # | Title | Core beats | New system | Detailed outline |
 |---|---|---|---|---|
 | 1 | The First Night | Arrival, Noah, Rosie, café, Menon, pitch, rooftop party, night route, Harbourline rivalry | Foundation | Playable |
-| 2 | Cold Call | Menon's Monday, team-building war with Sophia, Harbourline interview or coffee, karaoke night, Rosie's kitchen | Weekly schedule | `docs/story/CHAPTER_2.md` |
+| 2 | Cold Call | Menon's Monday, team-building war with Sophia, Harbourline interview or coffee, karaoke night, Rosie's kitchen | Weekly schedule | **Playable** (`docs/story/CHAPTER_2.md`) |
 | 3 | Coffee Chats | Career week, Marcus's fellowship case, the team vote, game night chaos, dragon-boat tryouts, first date | Phone hub | `docs/story/CHAPTER_3.md` |
 | 4 | After Hours | Halloween, a night out goes wrong, money runs low, boundaries | Budget | outline pending |
 | 5 | Midterms & Mixed Signals | Exams, Maya's wedding decision, Sophia rivalry peak, jealousy | Skills | |
@@ -178,11 +178,15 @@ Flat" or "Back Home, Changed".
 | marcus | Marcus Wee | Alumnus founder, Pinnacle Pay (Harbourline-backed) | Ch 1 | Mentor, temptation, possible villain; the fellowship |
 | priya | Priya Raman | Second-year, turned down Harbourline | Ch 1 | Knows the Pinnacle Pay secret; possible friend or romance (Ch 4+) |
 | wendy | Wendy | Career office coordinator | Ch 1 (mention) | Quiet ally; tips about early programmes |
-| — | Jun Hao | First-year, ex-army officer, dragon-boat captain | Ch 3 | New friend; sport strand; rival for Maya's attention? |
-| — | Valentina | First-year from Bogotá, party organiser, chaotic | Ch 2 | New friend; nightlife strand; karaoke ally |
-| — | Daniel Ho | Strand & Pike engagement manager, alumnus | Ch 3 | Alternative career path; honest about consulting life |
-| — | Mrs. Tan | Sophia's mother | Ch 3 | Feeds you; judges your chopstick skills |
-| — | "Laser Pointer" Kenji | First-year, frameworks obsessive | Ch 1 (cameo) | Running gag; surprisingly becomes useful |
+| junhao | Jun Hao | First-year, ex-army officer, dragon-boat captain | Ch 2 | New friend; sport strand; rival for Maya's attention? |
+| valentina | Valentina | First-year from Bogotá, party organiser, chaotic | Ch 2 | New friend; nightlife strand; karaoke ally |
+| daniel | Daniel Ho | Strand & Pike engagement manager, alumnus | Ch 2 | Alternative career path; honest about consulting life |
+| mrstan | Mrs. Tan | Sophia's mother | Ch 2 (Sophia route) | Feeds you; judges your chopstick skills |
+| kenji | "Laser Pointer" Kenji | First-year from Osaka, frameworks obsessive | Ch 1 (cameo), Ch 2 | Running gag; builds the best model in the cohort; lonely; cousin at Harbourline |
+| arjun | Arjun Rao | VP, Harbourline Capital | Ch 2 | The interviewer who tries to break you; knows Pinnacle is overvalued |
+| ong | Prof. Ong | Marketing professor | Ch 2 | Turns Noah's chilli into a live pricing case |
+| ethan | Ethan | Undergrad you tutor | Ch 2 | Steady side income; comic relief |
+| — | Lena, Omar | Overlooked first-years | Ch 2 (underdog team) | Quietly brilliant teammates if nobody else joins you |
 
 Partner firms (fictional): **Harbourline Capital**, **Strand & Pike Consulting**, **Pinnacle Pay** (fintech).
 
@@ -242,6 +246,32 @@ Rules:
 | `ch1_kiss` | maya / alex / sophia | Kiss | Ch 2 awkward/sweet morning, team politics |
 | `maya_sundays`, `alex_rematch`, `sophia_alliance`, `strand_contact`, `replied_now` | bool | Routes, ending | Ch 2 scheduled events |
 
+### Carry-over flags (Chapter 2 → later chapters)
+
+Chapter 2 normalizes older saves on entry (`ch1_kiss: true` → the night's name; `sophia_confronted` / `sophia_private` → `sophia_credit`).
+
+| Flag | Values | Set when | Read in |
+|---|---|---|---|
+| `wk_<id>` | slots spent (case, recruit, iprep, office, kitchen, fellow, tutor, study, gym, home, rest) | Weekly schedule | Scenes all week; `case_deep` = 2+ case slots |
+| `phone_plan`, `gym`, `side_income`, `invested` | cheap/premium · fancy/free/river · tutoring/invest/freelance/none · 1000 | Sunday budget with Noah | Ch 4 budget system (monthly costs), Ch 7 investing |
+| `tutor_regular`, `family_help` | bool | Tutoring with Ethan, call home | Ch 4 income; family guilt / pride |
+| `maya_status`, `deferral_email`, `wedding_invite` | moment/start/see · strong/sent · bool | Sunday brunch, Thursday | Ch 3 date planner, Ch 5 wedding |
+| `laksa_rank`, `alex_money_seen`, `alex_card` | honest/coconut/flattered · talked/covered/ignored · stopped/used | Katong, Lau Pa Sat | Alex money arc, Ch 6 deadline |
+| `stall_helped`, `mrs_tan_approves`, `sophia_label`, `rivals_pact`, `merge_floated`, `sophia_money_talk` | values | Sophia Sunday, midnight library | Ch 3 Tans' dinner, Sophia trust |
+| `kitchen_deal`, `kitchen_rent`, `paid_kitchen_gap`, `chilli_ready`, `chilli_price`, `chilli_breakeven`, `noah_path` | rosie · 600/700/800/900 · values | Rosie's Kitchen, Ong's class, Friday | Ch 3 chilli launch, Ch 6 scale-up |
+| `menon2`, `said_footnote11`, `menon_respect`, `menon_warned` | star/solid/survived/disaster · bool | Monday cold call, office hours | Menon mentor/nemesis; Ch 7 scandal |
+| `marcus_breakfast`, `marcus_fellowship` (`fast`/`pending`/`declined`), `marcus_wary`, `asked_marcus_direct`, `conflict_of_interest` | values | Monday call, Tanglin, Friday | Ch 3 Saturday breakfast, Ch 7 scandal (fellowship = S$1,500/month income) |
+| `priya_ally`, `priya_hint`, `told_priya` | bool / later | Monday, prata supper | Ch 3 Priya's secret (Vietnam directors) |
+| `read_spreadsheet`, `returned_spreadsheet`, `forwarded_spreadsheet`, `sophia_knows_leak`, `leak_confessed`/`leak_denied` | bool | Tuesday spreadsheet, karaoke, coffee cart | Sophia trust; Maya spite; Ch 4 the lie surfaces |
+| `team_maya`, `team_alex`, `team_kenji`, `team_val`, `team_jun` | you / sophia / maybe | Recruiting hub, Friday | Ch 3 project scenes, who sits where |
+| `team_merge`, `team_underdog`, `team_short`, `pitch_angle` | bool · growth/governance/vietnam/team | Friday deadline, team meeting | Ch 3–6 Harbourline project |
+| `karaoke`, `covered_ktv`, `karaoke_ban`, `sophia_at_ktv` | bool | Wednesday | Valentina loyalty, Room 7 banned for a week |
+| `insight_week`, `grace_pinnacle_answer`, `strand_interest`, `kenji_cousin` | yes/maybe/no/waitlist · honest/diplomatic/praise · strong/ok/weak/coaching | Thursday | Ch 3 career fair, Ch 6 applications |
+| `vote_win`, `vote_score`, `vote_bonus` | bool / number | Friday vote | Who presents first to Harbourline |
+| `ch2_kiss` | maya / alex / sophia | Karaoke corridor or clock tower | Ch 3 first date |
+| `alex_still_sophia`, `dragon_promise`, `jun_story` | bool | Corridor, recruiting, river | Triangle; Ch 3 dragon-boat tryouts |
+| `alex_team` / `ch2_end` | you / sophia / merged | Friday 4:59 p.m. | Ch 3 opening (Alex's call, Sophia + Marcus's invite, or Menon's "close the door") |
+
 ## 11. UX
 
 - Mobile portrait first (375 × 812 reference). Safe areas respected; long choice lists scroll on small phones.
@@ -280,6 +310,8 @@ docs/story/CHAPTER_N.md detailed storylines before scripting
 { check: { stat: 'confidence', dc: 55, pass: [...], fail: [...] } }
 { choice: [ { t, if, add, set, inc, cost, req, tag, memory, then | go } ], q: 'Prompt' }
 { plan: { q, sub, pick: 2, options: [ { t, desc, add, cost, req, set, then } ] } }
+{ week: { q, sub, slots: 8, options: [ { id, t, desc, add, cost, req, max, if, set, then } ] } }  // sets wk_<id> = slots
+{ run: "S.flags.x = ..." }                         // small computed state (also on choice options)
 { go: 'scene' }   { end: true }
 ```
 
@@ -305,7 +337,7 @@ Hub pattern: a scene whose choice options carry `if: "!S.flags.p_x"`, `set: { p_
 
 ## 15. Open questions
 
-1. Sign-off on the Chapter 2 and 3 outlines (`docs/story/`).
+1. Playtest feedback on Chapter 2 (pacing of the weekly schedule; difficulty of the Menon and Harbourline maths), and sign-off on the Chapter 3 outline.
 2. Protagonist customization presets: how many, and should pronouns follow?
 3. Should Noah be a romance option (opt-in, later), or stay friendship-only?
 4. Monetization (if any) that keeps pillar 4 (earned, not bought): cosmetic outfits only?
