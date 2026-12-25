@@ -1,6 +1,6 @@
 # Chapter 3 — Coffee Chats
 
-Detailed storyline for scripting. Status: draft for review by the owner and ChatGPT. Target 20–30 min per route.
+Detailed storyline for scripting. Status: **playable** in `play.html` (story/ch3*.js). Measured 21–28 min per playthrough (avg 24) across 150 random runs. The shipped script expands this outline: Sunday market, project-team meeting, superday interviews with real offers and negotiation, offer-day lunch, Venture Sprint pitch competition, Friday date or friends night, and the closing call.
 
 **Timeframe:** Saturday of week one → Friday of week two (career week).
 **Logline:** Career week turns the cohort into a marketplace. You get your first real taste of Singapore's
@@ -160,3 +160,15 @@ From Ch 2: `marcus_breakfast`, `team`, `alex_team`, `read_spreadsheet`, `stall_h
 
 Places: `river`, `gamenight`, `fintech`, `stall`, `kitchen`, plus a career-fair hall (stand-in `hall`).
 Characters: `junhao`, `daniel`, `mrstan`, `priya`, `marcus`, `grace`.
+
+## 6. Shipped carry-over flags (for Chapter 4)
+
+| Flag | Values | Meaning |
+|---|---|---|
+| `internship` | sp, ib, ai, tech, pp, hawkr, hold, none | Summer internship accepted (`intern_pay` monthly pay) |
+| `offers_n`, `leverage`, `bonus_extra`, `bluff_risk` | number / true | Offer count and how negotiation went |
+| `marcus_deal`, `marcus_recording`, `grace_condition`, `ch3_end` | named/quiet/declined; accepted/thinking/refused/marcus_yes/marcus_no | The Harbourline / Pinnacle thread |
+| `date_with`, `date_venue`, `relationship`, `ch3_kiss`, `intimate` | maya/alex/sophia; single/friends/slow/dating | Romance state at the end of the week |
+| `triangle_state`, `maya_jealous`, `declined_date` | calm/simmering/open | Jealousy and friend-group tension |
+| `sprint_win`, `chilli_prize`, `hawkr_prize`, `vc_contact`, `blogger` | true | Side-hustle and founder path |
+| `kenji_comforted`, `maya_wedding_help`, `alex_loan`, `sophia_hospital` | various | Friendship debts to pay off later |

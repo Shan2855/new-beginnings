@@ -4,7 +4,7 @@ window.SEASON = {
   chapters: [
     ['The First Night', 'Arrival, a roommate, orientation day and a welcome party that sets the tone.'],
     ['Cold Call', 'The first week of classes, a brutal professor, study groups and a deadline disaster.'],
-    ['Coffee Chats', 'Career week: pick your path, survive the fair, and maybe a first kiss.'],
+    ['Coffee Chats', 'Career week: the fair, the superday, real offers, a club night and a first date.'],
     ['After Hours', 'A night out, chemistry, boundaries and consequences.'],
     ['Midterms & Mixed Signals', 'Academic pressure collides with your personal life.'],
     ['The Internship Hunt', 'Applications, networking and the interview that matters.'],

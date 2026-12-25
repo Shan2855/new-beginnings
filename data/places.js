@@ -31,5 +31,14 @@ window.PLACES = {
   club: { label: 'Tanglin · Members club', sheet: 'locations', cell: [1, 2], tint: 'warm', blur: 2 },
   library: { label: 'SMU · Library, level 4', sheet: 'locations', cell: [0, 2], tint: 'indoor', blur: 2 },
   menon_office: { label: "SMU · Prof. Menon's office", sheet: 'locations', cell: [1, 2], tint: 'indoor', blur: 3 },
-  laksa: { label: 'Katong · Laksa stalls', sheet: 'locations', cell: [1, 1], tint: 'day', blur: 2 }
+  laksa: { label: 'Katong · Laksa stalls', sheet: 'locations', cell: [1, 1], tint: 'day', blur: 2 },
+  /* Chapter 3 */
+  river: { label: 'Kallang River · Dragon boats', sheet: 'locations', cell: [1, 0], tint: 'day', blur: 3 },
+  fair: { label: 'SMU · Career fair hall', sheet: 'locations', cell: [0, 2], tint: 'indoor', blur: 3 },
+  gamenight: { label: "Maya's flat · Game night", sheet: 'locations', cell: [0, 1], tint: 'warm', blur: 3 },
+  tower: { label: 'Raffles Place · Interview floor', sheet: 'locations', cell: [1, 2], tint: 'day' },
+  nightclub: { label: 'Clarke Quay · Club', sheet: 'locations', cell: [1, 0], tint: 'neon', blur: 3 },
+  maxwell: { label: 'Maxwell · Hawker centre', sheet: 'locations', cell: [1, 1], tint: 'night', blur: 3 },
+  eastcoast: { label: 'East Coast · Night ride', sheet: 'locations', cell: [1, 0], tint: 'moon', blur: 3 },
+  flat: { label: 'Toa Payoh · The Tans\' flat', sheet: 'locations', cell: [0, 1], tint: 'warm', blur: 3 }
 };

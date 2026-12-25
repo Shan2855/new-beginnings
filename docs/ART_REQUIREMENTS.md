@@ -81,6 +81,23 @@ which works but feels thin. Ordered by screen time.
 
 **Chapter 2 cast: 4 + 3 + 3 + 3 + 3 + 2 + 2 + 2 + 2 + 2 = 26 files** (P1 alone: 16). Riya texts only and needs no art.
 
+### Delivered by ChatGPT (art-cast-wave-1, commit 0b4dac2)
+
+`rosie`, `menon`, `grace`, `marcus`, `valentina` — neutral portraits are wired into the game. Extra expressions listed above are still wanted.
+
+### Chapter 3 people still using placeholders (P2)
+
+| id | Who | Look | Expressions |
+|---|---|---|---|
+| `victor` | Victor Lim, MD at Crane Whitfield (bank) | 50s, grey suit, taps his watch, no smile | neutral, smirk |
+| `ines` | Inès Moreau, CEO of Lumen AI | 40s, French, black turtleneck, cropped hair, intense | neutral, smile |
+| `hana` | Hana Park, product director at Tessera | 30s, Korean, hoodie under blazer, warm | neutral, smile |
+| `mrtan` | Mr. Tan, Sophia's father, hawker | 60s, singlet, towel on shoulder, bad back | neutral, smile |
+
+### Chapter 3 places still using stand-ins
+
+`fair` (career fair hall), `tower` (CBD office lift lobby), `nightclub`, `maxwell` (hawker centre at night), `eastcoast` (beach park at night), `river` (dragon boats at Kallang), `gamenight` (living room), `flat`.
+
 ### Still coming in Chapter 3 (P2)
 
 | id | Who | Look | Expressions |

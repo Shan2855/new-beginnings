@@ -126,7 +126,7 @@ Every chapter mixes at least **four of these six strands**, and no more than 40%
 |---|---|---|---|---|
 | 1 | The First Night | Arrival, Noah, Rosie, café, Menon, pitch, rooftop party, night route, Harbourline rivalry | Foundation | Playable |
 | 2 | Cold Call | Menon's Monday, team-building war with Sophia, Harbourline interview or coffee, karaoke night, Rosie's kitchen | Weekly schedule | **Playable** (`docs/story/CHAPTER_2.md`) |
-| 3 | Coffee Chats | Career week, Marcus's fellowship case, the team vote, game night chaos, dragon-boat tryouts, first date | Phone hub | `docs/story/CHAPTER_3.md` |
+| 3 | Coffee Chats | Career week, Marcus's fellowship case, the team vote, game night chaos, dragon-boat tryouts, first date | Phone hub | **Playable** (`docs/story/CHAPTER_3.md`) — career fair, superday interviews, real offers and negotiation, Venture Sprint pitch, club night, first date |
 | 4 | After Hours | Halloween, a night out goes wrong, money runs low, boundaries | Budget | outline pending |
 | 5 | Midterms & Mixed Signals | Exams, Maya's wedding decision, Sophia rivalry peak, jealousy | Skills | |
 | 6 | The Internship Hunt | Applications, case interviews, Alex's deadline, Noah's chilli launch | Applications | |
@@ -337,7 +337,7 @@ Hub pattern: a scene whose choice options carry `if: "!S.flags.p_x"`, `set: { p_
 
 ## 15. Open questions
 
-1. Playtest feedback on Chapter 2 (pacing of the weekly schedule; difficulty of the Menon and Harbourline maths), and sign-off on the Chapter 3 outline.
+1. Playtest feedback on Chapters 1–3 (pacing, offer difficulty, romance pacing) before Chapter 4 is scripted.
 2. Protagonist customization presets: how many, and should pronouns follow?
 3. Should Noah be a romance option (opt-in, later), or stay friendship-only?
 4. Monetization (if any) that keeps pillar 4 (earned, not bought): cosmetic outfits only?

@@ -66,7 +66,7 @@
     G.ui = real;
     log.lines = lines; log.minutes = Math.round(log.words / 200 + log.path.length * 0.15);
     const F = G.S.flags;
-    log.night = n === 2 ? F.ch2_end : F.ch1_night; log.kiss = !!(n === 2 ? F.ch2_kiss : F.ch1_kiss); log.stats = { ...G.S.stats }; log.memories = G.S.memories.length;
+    log.night = n === 3 ? F.ch3_end : n === 2 ? F.ch2_end : F.ch1_night; log.kiss = !!(n === 3 ? F.ch3_kiss : n === 2 ? F.ch2_kiss : F.ch1_kiss); log.stats = { ...G.S.stats }; log.memories = G.S.memories.length;
     log.flags = F;
     return log;
   }
@@ -86,6 +86,6 @@
     };
   }
 
-  window.NBTEST = { lint, play, run, all: () => ({ lint1: lint(1), lint2: G.story.ch[2] ? lint(2) : 'none', ch1: run(60, 1), ch2: G.story.ch[2] ? run(60, 2) : 'none' }) };
+  window.NBTEST = { lint, play, run, all: () => ({ lint1: lint(1), lint2: G.story.ch[2] ? lint(2) : 'none', ch1: run(60, 1), ch2: G.story.ch[2] ? run(60, 2) : 'none', lint3: G.story.ch[3] ? lint(3) : 'none', ch3: G.story.ch[3] ? run(60, 3) : 'none' }) };
   console.log('NBTEST ready: NBTEST.all()');
 })();

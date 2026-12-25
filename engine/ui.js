@@ -144,6 +144,7 @@
       mode = 'choice';
       el.querySelectorAll('.opt').forEach(b => b.onclick = e => {
         e.stopPropagation();
+        if (el.classList.contains('hide')) return; // ignore a second tap on a choice already made
         const x = opts[+b.dataset.k];
         if (x.miss.length) { toast(`Locked — ${esc(x.miss.map(m => m.text).join(', '))}`, 'fail'); return; }
         el.classList.add('hide'); G.pick(x.o);
