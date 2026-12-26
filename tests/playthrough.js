@@ -58,6 +58,7 @@
       for (let c = 1; c <= n; c++) {
         if (c === n) { lines = 0; log.words = 0; log.path = []; }
         done = false; steps = 0;
+        if (prep && prep.each) prep.each(G.S, r, c);
         G.startChapter(c); G.run();
         while (next && steps++ < 6000) { const f = next; next = null; f(); }
         if (!done) { log.errors.push(`ch${c}: did not reach the end (stopped in ${G.scene})`); break; }
@@ -66,7 +67,7 @@
     G.ui = real;
     log.lines = lines; log.minutes = Math.round(log.words / 200 + log.path.length * 0.15);
     const F = G.S.flags;
-    log.night = n === 3 ? F.ch3_end : n === 2 ? F.ch2_end : F.ch1_night; log.kiss = !!(n === 3 ? F.ch3_kiss : n === 2 ? F.ch2_kiss : F.ch1_kiss); log.stats = { ...G.S.stats }; log.memories = G.S.memories.length;
+    log.night = n === 10 ? F.c10_ending : n === 9 ? F.c9_offer : n === 8 ? F.c8_trip : n === 7 ? F.c7_promise : n === 6 ? F.c6_job : n === 5 ? F.c5_midterm : n === 4 ? F.c4_night : n === 3 ? F.ch3_end : n === 2 ? F.ch2_end : F.ch1_night; log.decisions = log.path.filter(x => x.includes('#')).length; log.kiss = !!(n === 3 ? F.ch3_kiss : n === 2 ? F.ch2_kiss : F.ch1_kiss); log.stats = { ...G.S.stats }; log.memories = G.S.memories.length;
     log.flags = F;
     return log;
   }
@@ -85,11 +86,19 @@
       nights: tally('night'), kisses: runs.filter(x => x.kiss).length,
       lines: [Math.min(...runs.map(x => x.lines)), Math.max(...runs.map(x => x.lines))],
       minutes: [Math.min(...runs.map(x => x.minutes)), Math.max(...runs.map(x => x.minutes))],
-      money: [Math.min(...runs.map(x => x.stats.money)), Math.max(...runs.map(x => x.stats.money))]
+      money: [Math.min(...runs.map(x => x.stats.money)), Math.max(...runs.map(x => x.stats.money))],
+      decisions: [Math.min(...runs.map(x => x.decisions)), Math.max(...runs.map(x => x.decisions))]
     };
   }
 
-  window.NBTEST = { lint, play: safePlay, run, all: () => ({ lint1: lint(1), lint2: G.story.ch[2] ? lint(2) : 'none', ch1: run(60, 1), ch2: G.story.ch[2] ? run(60, 2) : 'none', lint3: G.story.ch[3] ? lint(3) : 'none', ch3: G.story.ch[3] ? run(60, 3) : 'none' }) };
+  /* Squeeze: from Chapter 5 on, start each chapter broke and exhausted, to prove low-stat routes never dead-end. */
+  const squeeze = Object.assign(() => {}, { each(S, r, c) { if (c >= 5) { S.stats.money = Math.min(S.stats.money, 40); S.stats.energy = Math.min(S.stats.energy, 12); S.stats.confidence = Math.min(S.stats.confidence, 30); } } });
+  function all() {
+    const out = {};
+    for (let n = 1; n <= 10; n++) if (G.story.ch[n]) { out['lint' + n] = lint(n); out['ch' + n] = run(n >= 5 ? 30 : 60, n); }
+    return out;
+  }
+  window.NBTEST = { lint, play: safePlay, run, squeeze, all };
   console.log('NBTEST ready: NBTEST.all()');
 })();
 
