@@ -27,7 +27,9 @@
       <div class="styles" id="styles"></div>
       <button class="btn" id="bCont">Continue my story</button>
       <button class="btn alt" id="bStart">Start my story</button>
-      <p class="fine">For adults. Romance, nights out and real-life decisions are part of the story. Progress saves on this device.</p>
+      <p class="fine" id="saveInfo" role="status"></p>
+      <button class="btn alt" id="bSaves">Saved games &amp; backups</button>
+      <p class="fine">For adults. Save backups before switching devices or browsers.</p>
     </div>
   </section>
 
@@ -81,7 +83,9 @@
 <script src="story/ch3_date.js"></script>
 <script src="story/ch3_extra.js"></script>
 <script src="story/ch3_weekend.js"></script>
+<script src="engine/save.js"></script>
 <script src="engine/ui.js"></script>
 <script>if (location.hash === "#test") document.write('<script src="tests/playthrough.js"><\/script>');</script>
 </body>
 </html>
+

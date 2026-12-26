@@ -131,7 +131,6 @@
     choice(s, opts) {
       phoneOff(); $('fade').classList.add('hide'); $('dlg').classList.add('hide');
       const el = $('choices'); el.classList.remove('hide');
-      G.noteLocked(opts.filter(x => x.miss.length).length);
       el.innerHTML = (s.q ? `<div class="q">${esc(T(s.q))}</div>` : '') + opts.map((x, k) => {
         const o = x.o, lock = x.miss.length;
         const tags = [];
@@ -183,6 +182,12 @@
     checkResult(r, spec) {
       toast(`${esc(spec.label || r.label)} check · ${r.score} vs ${r.dc} · <b>${r.pass ? 'Passed' : 'Failed'}</b>`, r.pass ? 'big' : 'fail');
     },
+    saveStatus(message) {
+      const el = $('saveInfo');
+      if (el && message) el.textContent = message;
+      if (message && mode !== 'title' && message !== this.lastSaveWarning) toast(esc(message), 'fail');
+      this.lastSaveWarning = message;
+    },
     memory(m) { toast(`Memory saved · ${esc(T(m.t))}`, 'big', 300); },
     toast(t) { toast(esc(T(t)), 'big'); },
     changes(list) {
@@ -204,9 +209,11 @@
         <div style="display:grid;gap:10px;margin-top:18px">
           ${hasNext ? `<button class="btn" id="eNext">Play Chapter ${n + 1}</button>` : `<div class="callout" style="margin:0">Chapter ${n + 1}: ${esc((window.SEASON.chapters[n] || [''])[0])} is in development.</div>`}
           <button class="btn alt" id="eReplay">Replay Chapter ${n}</button>
+          <button class="btn alt" id="eSaves">Save &amp; backup</button>
           <button class="btn alt" id="eTitle">Title screen</button></div>`, true);
       if (hasNext) $('eNext').onclick = () => { closeSheet(); begin(n + 1); };
-      $('eReplay').onclick = () => { closeSheet(); begin(n, true); };
+      $('eReplay').onclick = () => { if (confirm('Replay this chapter? Your current progress will be archived.')) { closeSheet(); begin(n, true); } };
+      $('eSaves').onclick = () => savePanel();
       $('eTitle').onclick = () => { closeSheet(); title(); };
     }
   };
@@ -227,7 +234,8 @@
       sheet(`<h2>${esc(S.name)}</h2><p class="lede">Age ${S.age} · ${esc(G.STYLES[S.style]?.label || '')} · SMU MBA · Chapter ${S.chapter}</p>
         ${statRow('Money', Math.min(S.stats.money, 8000), 8000, '', money(S.stats.money))}${['energy', 'grades', 'confidence', 'career'].map(k => statRow(G.LABEL[k], S.stats[k], 100)).join('')}
         <h3>How this works</h3><p class="lede">Energy runs down with late nights and comes back with rest. Some choices cost money or energy. Others only open when a skill or relationship is high enough.</p>
-        <button class="btn alt" data-x>Back to story</button>`);
+        <button class="btn alt" id="profileSave">Saved games &amp; backups</button><button class="btn alt" data-x>Back to story</button>`);
+      $('profileSave').onclick = savePanel;
     } else if (which === 'people') {
       sheet(`<h2>Your people</h2><p class="lede">Friendship, romance and trust are separate. Someone can adore you and still not trust you.</p>
         ${window.PEOPLE.map(id => { const c = window.CAST[id], r = S.rel[id]; return `<div class="person"><div class="thumb" data-thumb="${id}"></div><div><b style="color:#fff3dc">${esc(c.name)}</b><div class="role">${esc(c.role || '')}</div>${statRow('Friendship', r.friendship, 100, '', r.friendship)}${statRow('Romance', r.romance, 100, 'rom', r.romance)}${statRow('Trust', r.trust, 100, 'tru', r.trust)}</div></div>`; }).join('')}
@@ -237,8 +245,9 @@
       sheet(`<h2>Journal</h2><p class="lede">Moments that shaped your story.</p>${S.memories.length ? S.memories.slice().reverse().map(m => `<div class="mem"><b>${esc(T(m.t))}</b><span>Chapter ${m.ch}${m.d ? ' · ' + esc(T(m.d)) : ''}</span></div>`).join('') : '<p class="lede">Nothing yet. Go live a little.</p>'}<button class="btn alt" data-x>Back to story</button>`);
     } else if (which === 'chapters') {
       const sv = G.save || G.readSave(), reached = sv?.S?.chapter || 1, done = sv?.S?.done || [];
-      sheet(`<h2>${esc(window.SEASON.title)}</h2><p class="lede">Replay any chapter you have reached — your choices there replace the later save.</p>${window.SEASON.chapters.map(([t, b], i) => { const n = i + 1, has = !!G.story.ch[n], ok = has && n <= reached; return `<button class="chap ${done.includes(n) ? 'done' : ok ? '' : 'lock'}" data-ch="${n}" ${ok ? '' : 'disabled'}><div class="no">${n}</div><div><b>${esc(t)}</b><span>${has ? esc(b) : 'In development · ' + esc(b)}</span></div></button>`; }).join('')}<button class="btn alt" data-x>Close</button>`);
-      document.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { closeSheet(); begin(+b.dataset.ch, true); });
+      sheet(`<h2>${esc(window.SEASON.title)}</h2><p class="lede">Replay a chapter from its saved starting point. Your current progress will be archived.</p>${window.SEASON.chapters.map(([t, b], i) => { const n = i + 1, has = !!G.story.ch[n], ok = has && n <= reached && !!sv?.starts?.[n]; return `<button class="chap ${done.includes(n) ? 'done' : ok ? '' : 'lock'}" data-ch="${n}" ${ok ? '' : 'disabled'}><div class="no">${n}</div><div><b>${esc(t)}</b><span>${has ? esc(b) : 'In development · ' + esc(b)}</span></div></button>`; }).join('')}<button class="btn alt" id="chapterSave">Saved games &amp; backups</button><button class="btn alt" data-x>Close</button>`);
+      $('chapterSave').onclick = savePanel;
+      document.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { if (confirm('Replay this chapter? Your current progress will be archived.')) { closeSheet(); begin(+b.dataset.ch, true); } });
     }
   }
 
@@ -253,11 +262,12 @@
     const prof = sv?.S || legacy;
     if (prof) { $('pName').value = prof.name || 'Shan'; $('pAge').value = prof.age || 28; style = prof.style || style; }
     $('styles').innerHTML = Object.entries(G.STYLES).map(([k, s]) => `<button class="${k === style ? 'on' : ''}" data-s="${k}"><b>${s.label}</b>${s.blurb}</button>`).join('');
-    $('styles').querySelectorAll('button').forEach(b => b.onclick = () => { style = b.dataset.s; title(); });
+    $('styles').querySelectorAll('button').forEach(b => b.onclick = () => { style = b.dataset.s; $('styles').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
     $('bCont').classList.toggle('hide', !sv?.S);
     $('bCont').textContent = sv?.S && !G.story.ch[sv.S.chapter] ? 'Replay a chapter' : 'Continue my story';
     $('bStart').textContent = sv?.S ? 'Start a new story' : 'Start my story';
     $('bStart').classList.toggle('alt', !!sv?.S);
+    $('saveInfo').textContent = window.NBSave.status() || (sv ? describe(sv) : 'No saved story on this device.');
   }
   function openGame() { $('title').classList.add('hide'); $('game').classList.remove('hide'); curPlace = null; curFig = null; }
   function chapterCard(n) {
@@ -273,8 +283,7 @@
   }
   $('bStart').onclick = () => {
     const sv = G.readSave();
-    if (sv?.S && !$('bStart').dataset.sure) { $('bStart').dataset.sure = 1; $('bStart').textContent = 'Tap again to erase your save'; return; }
-    delete $('bStart').dataset.sure;
+    if (sv?.S && !confirm('Start a new story? Your current save will be archived. Export it first if you want a separate backup.')) return;
     const name = $('pName').value.trim().replace(/[{}<>]/g, '').slice(0, 18) || 'Shan';
     G.newGame({ name, age: Math.max(21, Math.min(45, +$('pAge').value || 28)), style });
     begin(1);
@@ -283,10 +292,54 @@
     const sv = G.readSave(); if (!sv?.S) return;
     if (!G.story.ch[sv.S.chapter]) { G.save = sv; G.S = G.clone(sv.S); panel('chapters'); return; }
     openGame();
-    G.resume(sv);
-    if (!sv.pos?.scene) { UI.place(G.S.place); hud(); chapterCard(G.S.chapter); return; }
-    UI.place(G.S.place || 'airport'); hud(); G.run();
+    if (!G.resume(sv)) { title(); alert('This save could not be opened. Try a backup instead.'); return; }
+    if (!sv.pos?.scene) { UI.place(G.S.place); hud(); chapterCard(G.S.chapter); G.checkpoint(); return; }
+    UI.place(G.S.place || 'airport'); hud(); G.showPending();
   };
+  function describe(sv) {
+    const when = sv.savedAt ? new Date(sv.savedAt).toLocaleString() : 'legacy save (time unknown)';
+    return `Chapter ${sv.S.chapter} · ${sv.S.picks} decisions · ${sv.S.name} · ${when}`;
+  }
+  function exportOne(sv) {
+    try {
+      const blob = new Blob([window.NBSave.exportSave(sv)], {type:'application/json'});
+      const name = `new-beginnings-ch${sv.S.chapter}-${Date.now()}.json`;
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob); link.download = name; link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+    } catch (e) { alert(e.message); }
+  }
+  function savePanel() {
+    const store = window.NBSave, current = store.current() || G.readSave();
+    const history = store.history().filter(s => store.valid(s));
+    const backups = history.filter((s,i) => history.findIndex(x => x.savedAt === s.savedAt && x.S.picks === s.S.picks && x.pos.scene === s.pos.scene) === i);
+    sheet(`<h2>Saved games</h2><p class="lede">${esc(store.status() || (current ? describe(current) : 'No save found.'))}</p>
+      <p class="lede">Progress is saved automatically on this browser. Download a backup to keep it even if your browser storage is cleared, and import it on another device.</p>
+      ${mode !== 'title' && G.frames.length && G.scene ? '<button class="btn" id="saveNow">Save now</button>' : ''}
+      ${current ? '<button class="btn alt" id="exportSave">Download current save</button>' : ''}
+      <button class="btn alt" id="importSave">Import save file</button><input type="file" id="importFile" accept=".json,application/json" hidden>
+      ${backups.length ? '<h3>Checkpoints &amp; previous saves</h3>' : ''}
+      ${backups.map((s,i) => `<div class="mem"><b>${esc(describe(s))}</b><button class="btn alt" data-restore="${i}">Restore</button><button class="btn alt" data-export="${i}">Download backup</button></div>`).join('')}
+      <button class="btn alt" data-x>Close</button>`);
+    const restore = sv => {
+      if (!confirm('Restore this save? Your current game will be archived.')) return;
+      try {
+        if (!store.restore(sv)) { alert(store.status()); return; }
+        closeSheet(); title(); $('bCont').click();
+      } catch(e) { alert(e.message); }
+    };
+    if ($('saveNow')) $('saveNow').onclick = () => { G.checkpoint(); savePanel(); };
+    if ($('exportSave')) $('exportSave').onclick = () => exportOne(current);
+    if (mode === 'end') { $('panel').querySelector('[data-x]').onclick = () => { closeSheet(); title(); }; }
+    $('importSave').onclick = () => $('importFile').click();
+    $('importFile').onchange = async e => {
+      try { const f = e.target.files[0]; if (f) restore(store.importSave(await f.text())); }
+      catch (err) { alert(err.message || 'Unable to import save.'); }
+    };
+    $('panel').querySelectorAll('[data-restore]').forEach(b => b.onclick = () => restore(backups[+b.dataset.restore]));
+    $('panel').querySelectorAll('[data-export]').forEach(b => b.onclick = () => exportOne(backups[+b.dataset.export]));
+  }
+  $('bSaves').onclick = savePanel;
   ['tap', 'dlg', 'phone', 'fade'].forEach(id => $(id).addEventListener('click', advance));
   document.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && mode !== 'title' && !['INPUT', 'BUTTON'].includes(document.activeElement.tagName)) { e.preventDefault(); advance(); } });
   $('bMenu').onclick = () => panel('chapters');
@@ -297,3 +350,4 @@
   window.NBUI = { advance, panel, begin, title };
   title();
 })();
+

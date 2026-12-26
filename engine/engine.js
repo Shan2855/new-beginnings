@@ -10,7 +10,6 @@
     confident: { label: 'Confident', blurb: 'Bold & charismatic', add: { confidence: 10 } },
     curious: { label: 'Curious', blurb: 'Spontaneous & adventurous', add: { energy: 6, confidence: 4 } }
   };
-  const KEY = 'nb_engine_v1';
 
   function fresh() {
     const rel = {};
@@ -97,7 +96,7 @@
 
   /* ---- runner ---- */
   const G = {
-    S: fresh(), save: null, frames: [], scene: null, ui: null, story: { ch: {} },
+    S: fresh(), save: null, frames: [], pending: null, scene: null, ui: null, story: { ch: {} },
     STATS, AXES, LABEL, STYLES, val, label, unmet, affordable, cond, check, clone,
     add(n, c) { this.story.ch[n] = c; },
     newGame(opts) {
@@ -105,13 +104,18 @@
       Object.assign(this.S, { name: opts.name || 'Shan', age: opts.age || 28, style: opts.style || 'classic' });
       apply(this.S, (STYLES[this.S.style] || {}).add);
       this.save = { S: null, pos: null, starts: {} };
+      this.pending = null; this.saveReason = 'new';
     },
     startChapter(n, replay) {
       const ch = this.story.ch[n];
       if (!ch) return false;
       this.save = this.save || { starts: {} };
       this.save.starts = this.save.starts || {};
-      if (replay && this.save.starts[n]) this.S = clone(this.save.starts[n]);
+      if (replay && this.save.starts[n]) {
+        this.S = clone(this.save.starts[n]);
+        this.save.starts = Object.fromEntries(Object.entries(this.save.starts).filter(([k]) => +k <= n));
+        this.saveReason = 'replay';
+      }
       this.S.chapter = n;
       if (!replay || !this.save.starts[n]) this.save.starts[n] = clone(this.S);
       this.chStart = clone(this.S);
@@ -121,35 +125,58 @@
     load(id) {
       const ch = this.story.ch[this.S.chapter];
       if (!ch.scenes[id]) { console.warn('missing scene', id); return; }
-      this.scene = id; this.frames = [{ steps: ch.scenes[id], i: 0 }];
+      this.pending = null; this.scene = id; this.frames = [{ steps: ch.scenes[id], i: 0 }];
     },
-    checkpoint() {
-      this.save = { S: clone(this.S), pos: { ch: this.S.chapter, scene: this.scene, i: this.frames[0].i }, starts: this.save?.starts || {}, chStart: this.chStart };
-      try { localStorage.setItem(KEY, JSON.stringify(this.save)); } catch (e) {}
+    checkpoint(reason) {
+      if (!this.frames.length || !this.scene) return false;
+      const detail = window.NBSave.refs(this.S.chapter, this.frames, this.pending);
+      this.save = { version: 2, savedAt: new Date().toISOString(), S: clone(this.S),
+        pos: { ch: this.S.chapter, scene: this.scene, i: this.frames[0].i },
+        starts: this.save?.starts || {}, chStart: this.chStart, ...detail };
+      const saved = window.NBSave.write(this.save, reason || this.saveReason);
+      this.saveReason = null;
+      return saved;
     },
-    readSave() {
-      try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
-    },
+    readSave() { return window.NBSave.read(); },
     legacyProfile() {
       try { const x = JSON.parse(localStorage.getItem('newBeginningsSave') || 'null'); return x ? { name: x.name, age: x.age, style: x.style } : null; } catch (e) { return null; }
     },
     resume(sv) {
-      this.save = sv; this.S = clone(sv.S); this.chStart = sv.chStart || clone(sv.S);
-      const chs = this.story.ch[sv.pos?.ch || this.S.chapter];
-      if (!sv.pos || !sv.pos.scene || !chs || !chs.scenes[sv.pos.scene]) return this.startChapter(sv.pos ? sv.pos.ch : this.S.chapter, true);
+      if (!window.NBSave.valid(sv)) return false;
+      this.saveReason = null; this.pending = null;
+      this.save = clone(sv); this.S = clone(sv.S); this.chStart = sv.chStart || clone(sv.S);
+      // New cast members can be added after a save was made.
+      (window.PEOPLE || []).forEach(id => { if (!this.S.rel[id]) this.S.rel[id] = { friendship: 0, romance: 0, trust: 0 }; });
+      if (!sv.pos.scene) return this.startChapter(sv.pos.ch, false);
       this.scene = sv.pos.scene;
-      this.frames = [{ steps: this.story.ch[this.S.chapter].scenes[this.scene], i: sv.pos.i }];
+      if (sv.version === 2) {
+        const detail = window.NBSave.resolve(sv);
+        this.frames = detail.frames; this.pending = detail.pending;
+      } else this.frames = [{ steps: this.story.ch[this.S.chapter].scenes[this.scene], i: sv.pos.i }];
       return true;
+    },
+    showPending() {
+      if (!this.pending) return this.run();
+      return this.present(this.pending);
+    },
+    present(s) {
+      const ui = this.ui;
+      if (s.choice) return ui.choice(s, this.options(s.choice));
+      if (s.plan) return ui.plan(s.plan, s.plan.options.map(o => ({ o, miss: unmet(this.S, o.req).concat(affordable(this.S, o.cost)) })));
+      if (s.week) return ui.week(s.week, s.week.options.filter(o => !o.if || cond(this.S, o.if)).map(o => ({ o, miss: unmet(this.S, o.req).concat(affordable(this.S, o.cost)) })));
+      if (s.fade) return ui.fade(s.fade);
+      if (s.sms) return ui.sms(s);
+      return ui.line(s);
     },
     effects(add) { const ch = apply(this.S, add); if (ch.length) this.ui.changes(ch); return ch; },
     /* advance until a step needs the player */
     run() {
       const ui = this.ui;
+      this.pending = null;
       for (let guard = 0; guard < 5000; guard++) {
         const fr = this.frames[this.frames.length - 1];
         if (!fr) return;
         if (fr.i >= fr.steps.length) { this.frames.pop(); if (!this.frames.length) return this.endChapter(); continue; }
-        if (this.frames.length === 1) this.checkpoint();
         const s = fr.steps[fr.i++];
         if (s.place) { this.S.place = s.place; ui.place(s.place); }
         if (s.set) Object.assign(this.S.flags, s.set);
@@ -174,12 +201,12 @@
         }
         if (s.go) { this.load(s.go); continue; }
         if (s.end) return this.endChapter();
-        if (s.choice) return ui.choice(s, this.options(s.choice));
-        if (s.plan) return ui.plan(s.plan, s.plan.options.map(o => ({ o, miss: unmet(this.S, o.req).concat(affordable(this.S, o.cost)) })));
-        if (s.week) return ui.week(s.week, s.week.options.filter(o => !o.if || cond(this.S, o.if)).map(o => ({ o, miss: unmet(this.S, o.req).concat(affordable(this.S, o.cost)) })));
-        if (s.fade) return ui.fade(s.fade);
-        if (s.sms) return ui.sms(s);
-        if (s.n != null || s.c || s.me != null || s.th != null) return ui.line(s);
+        if (s.choice || s.plan || s.week || s.fade || s.sms || s.n != null || s.c || s.me != null || s.th != null) {
+          this.pending = s;
+          if (s.choice) this.noteLocked(this.options(s.choice).filter(x => x.miss.length).length);
+          this.checkpoint();
+          return this.present(s);
+        }
       }
     },
     options(list) {
@@ -235,11 +262,13 @@
       if (!this.S.done.includes(n)) this.S.done.push(n);
       const before = this.chStart || this.S;
       this.S.chapter = n + 1;
-      this.save = { S: clone(this.S), pos: { ch: n + 1, scene: null, i: 0 }, starts: this.save?.starts || {} };
-      try { localStorage.setItem(KEY, JSON.stringify(this.save)); } catch (e) {}
+      this.pending = null; this.frames = []; this.scene = null;
+      this.save = { version: 2, savedAt: new Date().toISOString(), S: clone(this.S), pos: { ch: n + 1, scene: null, i: 0 }, starts: this.save?.starts || {} };
+      window.NBSave.write(this.save, 'chapter');
       this.ui.end(n, before, this.S);
     }
   };
   window.NB = G;
   window.STORY = { add: (n, c) => G.add(n, c), scenes: (n, sc) => Object.assign(G.story.ch[n].scenes, sc) };
 })();
+
