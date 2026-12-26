@@ -201,14 +201,15 @@
       const rows = G.STATS.map(k => { const d = S.stats[k] - before.stats[k]; return `<div class="delta"><span>${G.LABEL[k]}</span><span class="${d >= 0 ? 'up' : 'dn'}">${k === 'money' ? money(S.stats[k]) : S.stats[k]} ${d ? `(${d > 0 ? '+' : '−'}${k === 'money' ? money(Math.abs(d)).slice(2) : Math.abs(d)})` : ''}</span></div>`; }).join('');
       const rel = window.PEOPLE.map(id => { const a = S.rel[id], b = before.rel[id] || { friendship: 0, romance: 0, trust: 0 }; const parts = G.AXES.map(ax => ({ ax, d: a[ax] - b[ax] })).filter(x => x.d); return parts.length ? `<div class="delta"><span>${esc(window.CAST[id].name)}</span><span>${parts.map(x => `<span class="${x.d > 0 ? 'up' : 'dn'}">${x.ax} ${x.d > 0 ? '+' : '−'}${Math.abs(x.d)}</span>`).join(' · ')}</span></div>` : ''; }).join('');
       const mems = S.memories.filter(m => m.ch === n);
+      const seasonComplete = n === window.SEASON.chapters.length;
       const hasNext = !!G.story.ch[n + 1], lk = S.locked - (before.locked || 0);
-      sheet(`<h2>Chapter ${n} complete</h2><p class="lede">${esc(ch[0])} · ${S.picks - (before.picks || 0)} decision${S.picks - (before.picks || 0) === 1 ? "" : "s"} made</p>
+      sheet(`<h2>${seasonComplete ? "Season 1 complete" : `Chapter ${n} complete`}</h2><p class="lede">${esc(ch[0])} · ${S.picks - (before.picks || 0)} decision${S.picks - (before.picks || 0) === 1 ? "" : "s"} made</p>
         ${lk ? `<div class="callout">You passed ${lk} locked choice${lk > 1 ? 's' : ''} this time. Different relationships, skills and decisions open different paths — replay to find them.</div>` : ''}
         <h3>Where you stand</h3>${rows}
         ${rel ? `<h3>Relationships</h3>${rel}` : ''}
         ${mems.length ? `<h3>Memories</h3>${mems.map(m => `<div class="mem"><b>${esc(T(m.t))}</b><span>${esc(T(m.d || ''))}</span></div>`).join('')}` : ''}
         <div style="display:grid;gap:10px;margin-top:18px">
-          ${hasNext ? `<button class="btn" id="eNext">Play Chapter ${n + 1}</button>` : `<div class="callout" style="margin:0">Chapter ${n + 1}: ${esc((window.SEASON.chapters[n] || [''])[0])} is in development.</div>`}
+          ${hasNext ? `<button class="btn" id="eNext">Play Chapter ${n + 1}</button>` : seasonComplete ? `<div class="callout" style="margin:0">Your Season 1 story is complete. Your choices and memories are saved; you can replay a chapter or export a backup.</div>` : `<div class="callout" style="margin:0">Chapter ${n + 1}: ${esc((window.SEASON.chapters[n] || [''])[0])} is in development.</div>`}
           <button class="btn alt" id="eReplay">Replay Chapter ${n}</button>
           <button class="btn alt" id="eSaves">Save &amp; backup</button>
           <button class="btn alt" id="eTitle">Title screen</button></div>`, true);
@@ -300,7 +301,7 @@
   };
   function describe(sv) {
     const when = sv.savedAt ? new Date(sv.savedAt).toLocaleString() : 'legacy save (time unknown)';
-    return `Chapter ${sv.S.chapter} · ${sv.S.picks} decisions · ${sv.S.name} · ${when}`;
+    return `${sv.S.chapter > window.SEASON.chapters.length ? "Season 1 complete" : "Chapter " + sv.S.chapter} · ${sv.S.picks} decisions · ${sv.S.name} · ${when}`;
   }
   function exportOne(sv) {
     try {
