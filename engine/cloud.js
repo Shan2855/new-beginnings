@@ -23,7 +23,7 @@
     base = revision;
     try { if (revision === null) localStorage.removeItem(baseKey(player.id)); else localStorage.setItem(baseKey(player.id), revision); } catch {}
   }
-  function detail(b) { const s=b?.current; return s ? 'Chapter '+s.S.chapter+' · '+s.S.picks+' decisions · '+(s.savedAt || 'earlier save') : 'No save'; }
+  function detail(b) { const s=b?.current; return s ? (s.S.chapter > window.SEASON.chapters.length ? 'Season 1 complete' : 'Chapter '+s.S.chapter)+' · '+s.S.picks+' decisions · '+(s.savedAt || 'earlier save') : 'No save'; }
   function requireAPI() { if (!api) throw Error('Cloud service is unavailable. Use the built game website.'); }
   // Bind each REST request to the token of the expected account. Never let another
   // browser tab's account change redirect a queued write into a different account.
