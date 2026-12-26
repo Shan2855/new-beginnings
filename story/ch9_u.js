@@ -374,7 +374,7 @@
 
     /* ---------- Thursday night and Friday's exploding offer ---------- */
     u9_thursday: [
-      { run: "var F=S.flags; var cs=F.u9_cs||0; F.u9_case = cs>=11 ? 'strong' : (cs>=6 ? 'ok' : 'weak');" },
+      { run: "var F=S.flags; var cs=F.u9_cs||0; F.u9_case = cs>=9 ? 'strong' : (cs>=5 ? 'ok' : 'weak');" },
       { place: 'hawker' },
       { n: "Thursday night. Results on Monday. Four days of not knowing, which is its own special sport." },
       { choice: [

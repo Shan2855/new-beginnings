@@ -10,9 +10,18 @@
   STORY.scenes(9, {
     /* ---------- Monday: the result ---------- */
     u9_results: [
-      { fade: "Monday|9:02 a.m." },
+      { fade: "Monday|Results day" },
       { place: 'room' },
-      { run: "var F=S.flags, j=F.u9_job; var fin=(F.u9_stand||0)+(F.u9_cs||0)+(F.u9_dry?1:-1)+(F.u9_split?-2:0)+(F.u9_held===false?-1:0); var bar=12+(F.u9_twist==='shared'?1:0); F.u9_final=fin; F.u9_bar=bar; F.u9_win=fin>=bar; F.u9_close=!F.u9_win && fin>=bar-3; F.u9_paused=(j==='pp' && !!F.c9_review); if(F.u9_paused) F.u9_win=false; F.c9_good=!!F.u9_win; F.u9_cond=!!(F.u9_win && F.u9_doubt && !(F.u9_dry && F.u9_twist==='flagged')); F.u9_ret_sal=({sp:120000,ib:150000,ai:96000,tech:132000,hl:144000,pp:168000})[j]||0; if(F.u9_cond) F.u9_ret_sal=Math.round(F.u9_ret_sal*0.9); F.u9_ret_bonus=(F.u9_win && F.u7_manager==='trust') ? 10000 : 0; F.u9_o_ret=!!(F.u9_corp && F.u9_win); F.u9_o_kh=!!(j==='none' && F.u9_win); F.u9_o_study=!!((j==='research' && F.u9_win) || S.stats.grades>=60 || F.c5_midterm==='top' || F.c4_project_result==='excellent'); F.u9_startup_strong=!!((j==='hawkr' || j==='noah') && F.u9_win);" },
+      { n: "Monday, 8:40 a.m. Twenty minutes until the email. Your body has decided to do something with them whether you approve or not." },
+      { choice: [
+        { t: "Make breakfast properly, for once. Eggs, toast, the works.", add: { energy: 3 },
+          then: [{ n: "Noah wanders in, sees eggs, and sits down without a word. You make more. Neither of you mentions the time." }] },
+        { t: "Reread your deck one last time, as if that could change anything.", add: { confidence: -1, grades: 1 },
+          then: [{ th: "Slide nine has a typo. It has had a typo since Wednesday. Nobody noticed. I will notice forever." }] },
+        { t: "Go for a run round the block and leave the phone on the bed.", add: { energy: 1, confidence: 2 },
+          then: [{ n: "Eleven minutes, one near-miss with a cyclist, one auntie who shouts encouragement. You come back sweaty, oddly calm, and two minutes late for your own result." }] }
+      ], q: "Twenty minutes" },
+      { run: "var F=S.flags, j=F.u9_job; var fin=(F.u9_stand||0)+(F.u9_cs||0)+(F.u9_dry?1:-1)+(F.u9_split?-2:0)+(F.u9_held===false?-1:0); var bar=11+(F.u9_twist==='shared'?1:0); F.u9_final=fin; F.u9_bar=bar; F.u9_win=fin>=bar; F.u9_close=!F.u9_win && fin>=bar-3; F.u9_paused=(j==='pp' && !!F.c9_review); if(F.u9_paused) F.u9_win=false; F.c9_good=!!F.u9_win; F.u9_cond=!!(F.u9_win && F.u9_doubt && !(F.u9_dry && F.u9_twist==='flagged')); F.u9_ret_sal=({sp:120000,ib:150000,ai:96000,tech:132000,hl:144000,pp:168000})[j]||0; if(F.u9_cond) F.u9_ret_sal=Math.round(F.u9_ret_sal*0.9); F.u9_ret_bonus=(F.u9_win && F.u7_manager==='trust') ? 10000 : 0; F.u9_o_ret=!!(F.u9_corp && F.u9_win); F.u9_o_kh=!!(j==='none' && F.u9_win); F.u9_o_study=!!((j==='research' && F.u9_win) || S.stats.grades>=60 || F.c5_midterm==='top' || F.c4_project_result==='excellent'); F.u9_startup_strong=!!((j==='hawkr' || j==='noah') && F.u9_win);" },
       { n: "Monday, 9:02 a.m. You've been awake since six, holding your phone like it might bite. It buzzes. It bites." },
       { if: "S.flags.u9_paused", then: [
         { sms: 'recruiter', t: "Pinnacle Pay Talent: Due to an ongoing independent review, all graduate hiring decisions are paused, including the Graduate Associate role. Thank you for your contribution this summer." },
