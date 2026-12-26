@@ -91,8 +91,18 @@ STORY.scenes(6, {
       { t: "Don't play. Sit behind Kenji and 'advise' him.", add: { 'noah.friendship': 1 }, set: { u6_mj: 'watch' },
         then: [{ n: "Your advice is terrible. Kenji follows all of it. He loses forty dollars and thanks you sincerely for 'the learning'." }] }
     ], q: "Mahjong with Aunty Rosie" },
+    { n: "Near midnight, six children from along the corridor appear in a hopeful line, in matching red, chanting 'Gong xi fa cai' with the precision of a choir that has rehearsed for profit." },
+    { c: 'rosie', t: "You're working now, almost. Working people give ang bao. That's the rule. I also invented this one." },
+    { choice: [
+      { t: "Give each child a proper red packet: S$8 each, S$48 in total.", cost: { money: 48 }, add: { confidence: 1, 'noah.friendship': 1 }, set: { u6_angbao: 'generous' },
+        then: [{ n: "The smallest child opens hers on the spot, which is very rude, and shouts 'EIGHT!', which is very auspicious. Rosie pretends not to approve and absolutely approves." }] },
+      { t: "Give each child S$2 and a very serious blessing for their exams: S$12.", cost: { money: 12 }, set: { u6_angbao: 'modest' },
+        then: [{ n: "Six solemn nods. One child asks what an 'internship' is. You explain. She says 'so you work for free?' You say 'not this time'. She seems unimpressed either way." }] },
+      { t: "No cash. Teach them a card trick instead.", add: { 'noah.friendship': 1 }, set: { u6_angbao: 'trick' },
+        then: [{ n: "The trick fails twice and works on the third try. The children are unimpressed by the trick and delighted by the failures. Noah films it. It becomes the flat's most-watched video." }] }
+    ], q: "Ang bao" },
     { if: "S.flags.u6_partner", go: 'u6_heart_partner' },
-    { if: "(S.flags.u5_heart_who && !S.flags.u5_crush_off) || S.flags.u5_spark", go: 'u6_heart_crush' },
+    { if: "((S.flags.u5_heart_who && !S.flags.u5_crush_off) || S.flags.u5_spark) && ['dating','slow'].indexOf(S.flags.relationship)<0 && (S.flags.u5_lights_who || S.flags.u5_heart_who)", go: 'u6_heart_crush' },
     { go: 'u6_heart_single' }
   ],
 
@@ -159,7 +169,7 @@ STORY.scenes(6, {
         then: [{ n: "On Valentine's night, eleven people around a split-pot hotpot play a game called 'Rank Your Worst Date'. Kenji wins with a story involving a sales funnel. Nobody has ever laughed so hard in a Bugis hotpot restaurant." }] },
       { t: "Plan a perfect solo Valentine's: a late film, laksa, and nobody to share the laksa with.", add: { energy: 5, confidence: 1 }, set: { u6_heart: 'solo' },
         then: [{ n: "The film is mediocre. The laksa is transcendent. You walk home along the canal humming, and realise you haven't checked your email in five hours. Bliss." }] },
-      { t: "At Valentina's hotpot, flirt with someone you've been noticing. See if it's mutual.", set: { u6_heart: 'friends' },
+      { t: "At Valentina's hotpot, flirt with someone you've been noticing. See if it's mutual.", if: "['dating','slow'].indexOf(S.flags.relationship)<0", set: { u6_heart: 'friends' },
         then: [
           { run: "var best=null, v=-1; ['maya','alex','sophia'].forEach(function(k){ var x=(S.rel[k]&&S.rel[k].romance)||0; if(x>v){ v=x; best=k; } }); S.flags.u6_flirt=best; S.flags.u6_flirt_mutual = v>=6;" },
           { if: "S.flags.u6_flirt_mutual", then: [

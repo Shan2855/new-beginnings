@@ -374,7 +374,7 @@
 
     /* ---------- Thursday night and Friday's exploding offer ---------- */
     u9_thursday: [
-      { run: "var F=S.flags; var cs=F.u9_cs||0; F.u9_case = cs>=6 ? 'strong' : (cs>=3 ? 'ok' : 'weak');" },
+      { run: "var F=S.flags; var cs=F.u9_cs||0; F.u9_case = cs>=11 ? 'strong' : (cs>=6 ? 'ok' : 'weak');" },
       { place: 'hawker' },
       { n: "Thursday night. Results on Monday. Four days of not knowing, which is its own special sport." },
       { choice: [
@@ -390,7 +390,7 @@
       ], q: "Thursday night" },
       { if: "S.flags.u9_nl==='interviewed'", then: [
         { if: "S.flags.u9_nl_friday", then: [{ fade: "Friday|9:00 a.m. · Marina One" }, { place: 'u9_northlight' }, { n: "Friday at nine, the rescheduled Northlight interview. You've slept, you've presented, and the market-sizing question about bubble tea in Manila feels almost relaxing after Thursday. You ask about delivery radius first. The partner, Joanne, smiles for the first time." }, { set: { u9_nl_good: true } }] },
-        { run: "var F=S.flags; F.u9_nl_offer = !!(F.u9_rep || S.stats.career>=40 || (F.u9_cs||0)>=4 || F.u9_nl_good);" },
+        { run: "var F=S.flags; F.u9_nl_offer = !!(F.u9_rep || S.stats.career>=40 || (F.u9_cs||0)>=6 || F.u9_nl_good);" },
         { fade: "Friday|11:06 a.m." },
         { place: 'room' },
         { if: "S.flags.u9_nl_offer", then: [

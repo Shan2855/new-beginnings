@@ -8,6 +8,7 @@ STORY.scenes(6, {
     { place: 'lawn' },
     { n: "Maya has organised Holi on the Campus Green. Two hundred people in white clothes that will never be white again, buckets of coloured powder, water guns, a dhol drummer, and a sign reading NO MERCY written in pink." },
     { if: "S.flags.u6_result==='reject' || S.flags.u6_second_result==='reject'", then: [{ th: "After the month I've had, being hit in the face with green powder by people who love me is exactly the right kind of violence." }] },
+    { if: "S.flags.u6_favour==='maya'", then: [{ n: "You co-ran this. Forty buckets, two hundred kilos of powder, one permit from campus security that took six emails. Maya hugs you so hard you leave a pink outline on each other." }, { add: { 'maya.trust': 2 } }] },
     { c: 'maya', e: 'laugh', t: "Teams! Rule one: nobody is safe. Rule two: Kenji is especially not safe. Rule three: if Sophia's shirt stays white, we have all failed." },
     { choice: [
       { t: "Lead the ambush on Kenji, who has brought safety goggles and a laminated 'tactical plan'.", add: { confidence: 2, energy: -3 }, set: { u6_holi: 'kenji' },
@@ -210,6 +211,15 @@ STORY.scenes(6, {
     { if: "S.flags.u6_dl_how==='leave'", then: [{ n: "At ten you slip away. Noah sees you at the door, nods, and mouths 'go'. You finish at 11:51 p.m. on your bed with salt from the satay still on your fingers. Submitted." }] },
     { if: "S.flags.u6_dl_how==='friends'", then: [{ n: "You stay until the last stick of satay. At 2 a.m. Noah, still in half his gown, gives a speech to the water tank about 'friends who stay'. You send your pre-work on Saturday at noon with an honest one-line apology." }, { add: { confidence: 1 } }] },
     { if: "S.flags.u6_dl_how==='early'", then: [{ n: "You stay all night, with nothing due. Noah calls it 'the most strategic friendship move of the decade'." }, { add: { 'noah.friendship': 1 } }] },
+    { n: "Earlier, around nine, Valentina had turned the music down and announced 'speeches', and every head had turned to you, because apparently you're the one who knows everyone." },
+    { choice: [
+      { t: "Give a speech about Noah: the rice-cooker cake, the singed banner, the jar labels.", add: { 'noah.friendship': 2, confidence: 1 }, set: { u6_party: 'speech' },
+        then: [{ n: "You get through the rice-cooker cake before your voice goes. Noah gets through it before his does. Rosie finishes the speech for you: 'He is a good boy. Okay. Eat.'" }] },
+      { t: "Pull Priya into the middle and make everyone sing for her too.", add: { confidence: 1 }, set: { u6_party: 'priya' },
+        then: [{ n: "Priya, who has spent two years being careful, is serenaded off-key by thirty people. She laughs so hard her mortarboard falls off the roof. Somebody will find it in the morning." }] },
+      { t: "Dodge the speech and start the dancing instead.", add: { energy: -1 }, set: { u6_party: 'dance' },
+        then: [{ n: "It works. Within a minute, nobody remembers speeches were a thing. Kenji dances like a man executing a well-documented plan." }] }
+    ], q: "Speeches" },
     { go: 'u6_twist' }
   ],
 

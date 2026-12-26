@@ -59,6 +59,17 @@ STORY.scenes(6, {
       { t: "New Venture Lab: build something real in ten weeks.", add: { career: 1, 'alex.friendship': 1 }, set: { c6_elective: 'venture' },
         then: [{ n: "Week one's motto, from a founder who has failed twice and succeeded once: 'Talk to customers before you talk to investors.'" }] }
     ], q: "Your term-two elective" },
+    { n: "By Wednesday, three friends have each asked for 'a small favour this term'. In MBA language, 'small' means 'enormous, but with snacks'." },
+    { choice: [
+      { t: "Maya: co-run the Holi festival committee in March.", add: { 'maya.friendship': 2, energy: -2 }, set: { u6_favour: 'maya' },
+        then: [{ c: 'maya', e: 'laugh', t: "YES. You're in charge of colour logistics. That means buckets. So many buckets." }] },
+      { t: "Alex: test Hawkr's new merchant app every Sunday with real stall uncles.", add: { 'alex.friendship': 2, energy: -2 }, set: { u6_favour: 'alex' },
+        then: [{ c: 'alex', t: "Uncle Lim already likes you more than me. This is going to be humiliating and I'm so grateful." }] },
+      { t: "Sophia: be her study partner for Corporate Finance II. She does not do study partners.", add: { 'sophia.friendship': 2, grades: 1, energy: -2 }, set: { u6_favour: 'sophia' },
+        then: [{ c: 'sophia', e: 'smirk', t: "Tuesdays and Thursdays, 7 p.m., library level four. Arrive with questions. Leave with answers. Snacks are permitted but judged." }] },
+      { t: "Say a kind no to all three. This term, you guard your time.", add: { energy: 4 }, set: { u6_favour: 'none' },
+        then: [{ th: "Three disappointed faces. Then three 'fair enough's. Turns out friends survive a no. Who knew?" }] }
+    ], q: "Small favours" },
     { if: "S.flags.u5_lena_rematch || S.flags.u5_rival_offer==='joined'", then: [
       { if: "S.flags.u5_rival_offer==='joined'", then: [{ n: "The Inter-University Case Championship happens in the second week of January. Your team (you, Kenji and, after a negotiation Kenji describes as 'hostile', Lena) comes second out of twenty-two. Kenji calls it 'statistically a win'. Lena calls it 'the rematch with the universe: draw'." }], else: [{ n: "Lena enters the Inter-University Championship with Omar and Jun Hao and comes fourth. She sends you a photo of the scoring sheet with one line circled: 'Downside clearly stated.' Then: 'Universe rematch, part two, pending.'" }] }
     ] },
