@@ -1,0 +1,21 @@
+{
+  "name": "new-beginnings",
+  "version": "1.0.0",
+  "description": "An original, mobile-friendly interactive visual-novel prototype inspired by the broad presentation conventions of choice-driven story games.",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tests/save-persistence.cjs && node tests/cloud-sync.cjs"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0"
+  },
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  }
+}

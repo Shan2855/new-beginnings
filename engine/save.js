@@ -5,7 +5,8 @@
   const clone = o => JSON.parse(JSON.stringify(o));
   const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
   const uid = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
-  let bundle = null, expected = null, sandbox = false, status = '', dirty = false;
+  let bundle = null, expected = null, sandbox = false, status = '', dirty = false, scope = null;
+  const diskKey = () => scope ? KEY + '_' + scope : KEY;
   const blank = () => ({ format: 'new-beginnings', version: 2, revision: null, current: null, backups: [], chapters: {}, archives: [] });
 
   function stateOK(s) {
@@ -77,13 +78,13 @@
   function report(message) { status = message; if (!sandbox) G.ui?.saveStatus?.(message); }
   function readDisk() {
     try {
-      const raw = localStorage.getItem(KEY);
+      const raw = localStorage.getItem(diskKey());
       if (raw !== null) {
         const b = JSON.parse(raw);
         if (!goodBundle(b)) throw Error('Save data incompatible or damaged');
         return b;
       }
-      const old = JSON.parse(localStorage.getItem(LEGACY) || 'null');
+      const old = scope ? null : JSON.parse(localStorage.getItem(LEGACY) || 'null');
       const b = blank();
       if (old !== null) {
         if (!valid(old)) throw Error('Older save is incompatible or damaged');
@@ -105,14 +106,16 @@
     if (!sandbox) {
       const disk = readDisk();
       if (!disk || disk.revision !== expected) {
-        bundle = b; dirty = true; report('Not saved on this device — storage changed or is unavailable. Export your save now.'); return false;
+        bundle = b; dirty = true; report('Not saved on this device — storage changed or is unavailable. Export your save now.');
+        if (!disk && scope) window.NBCloud?.enqueue(clone(b));
+        return false;
       }
       try {
-        localStorage.setItem(KEY, JSON.stringify(b));
-        if (JSON.parse(localStorage.getItem(KEY)).revision !== b.revision) throw Error('Save verification failed');
-      } catch { bundle = b; dirty = true; report('Not saved on this device — export your save now.'); return false; }
+        localStorage.setItem(diskKey(), JSON.stringify(b));
+        if (JSON.parse(localStorage.getItem(diskKey())).revision !== b.revision) throw Error('Save verification failed');
+      } catch { bundle = b; dirty = true; report('Not saved on this device — export your save now.'); if (scope) window.NBCloud?.enqueue(clone(b)); return false; }
     }
-    bundle = b; expected = b.revision; dirty = false; report(''); return true;
+    bundle = b; expected = b.revision; dirty = false; report(''); if (!sandbox && scope) window.NBCloud?.enqueue(clone(b)); return true;
   }
   function write(sv, reason) {
     if (!valid(sv)) { report('Could not save this scene — export the last valid save.'); return false; }
@@ -145,7 +148,37 @@
     if (data.format !== 'new-beginnings-save' || data.version !== 2 || !valid(data.save)) throw Error('Not a compatible New Beginnings save.');
     return data.save;
   }
-  window.NBSave = { refs, resolve, valid, read, write, restore, exportSave, importSave, status: () => status,
+  function account(id) {
+    scope = id || null; bundle = null; expected = null; dirty = false; report('');
+    read();
+    return bundle?.current || null;
+  }
+  function acceptCloud(remote) {
+    if (!scope || !goodBundle(remote)) throw Error('Cloud save is incompatible with this game version.');
+    const prior = readDisk();
+    if (prior && prior.revision !== expected) throw Error('Another tab changed the local save. Reopen the game before restoring.');
+    bundle = clone(remote);
+    try {
+      localStorage.setItem(diskKey(), JSON.stringify(bundle));
+      expected = bundle.revision; dirty = false; report('');
+    } catch { dirty = true; report('Cloud save loaded, but device storage is unavailable.'); }
+  }
+  function adoptGuest(guest) {
+    if (!scope || !goodBundle(guest) || bundle?.current) throw Error('Guest save cannot be copied into an occupied account.');
+    return persist(clone(guest));
+  }
+  function archiveLocalAndAccept(remote) {
+    const old = bundle?.current;
+    // The cloud snapshot stays authoritative; preserve the unsynced current local story as an archive.
+    acceptCloud(remote);
+    if (old && bundle.current) persist({...bundle, archives:[old, ...bundle.archives].slice(0,5)});
+  }
+  function keepLocalAgainstRemote(local, remote) {
+    if (!goodBundle(local) || !goodBundle(remote)) throw Error('Incompatible save');
+    acceptCloud(remote);
+    return persist({...clone(local), archives:[remote.current, ...local.archives].slice(0,5)});
+  }
+  window.NBSave = { refs, resolve, valid, read, write, restore, exportSave, importSave, account, acceptCloud, adoptGuest, archiveLocalAndAccept, keepLocalAgainstRemote, goodBundle, snapshot: () => bundle?.current ? clone(bundle) : null, status: () => status,
     current: () => bundle?.current, history: () => bundle ? [...Object.values(bundle.chapters).reverse(), ...bundle.backups, ...bundle.archives] : [],
     // Test harness must never touch actual player storage.
     testing(fn) { const previous = {bundle, expected, status, sandbox, dirty}; sandbox = true; dirty = false; bundle = blank(); expected = null; try { return fn(); } finally { ({bundle, expected, status, sandbox, dirty} = previous); } }

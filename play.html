@@ -29,6 +29,8 @@
       <button class="btn alt" id="bStart">Start my story</button>
       <p class="fine" id="saveInfo" role="status"></p>
       <button class="btn alt" id="bSaves">Saved games &amp; backups</button>
+      <button class="btn alt" id="bCloud">Cloud account</button>
+      <p id="cloudStatus" class="fine" role="status">Checking cloud account…</p>
       <p class="fine">For adults. Save backups before switching devices or browsers.</p>
     </div>
   </section>
@@ -84,6 +86,9 @@
 <script src="story/ch3_extra.js"></script>
 <script src="story/ch3_weekend.js"></script>
 <script src="engine/save.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="engine/cloud-config.js"></script>
+<script src="engine/cloud.js"></script>
 <script src="engine/ui.js"></script>
 <script>if (location.hash === "#test") document.write('<script src="tests/playthrough.js"><\/script>');</script>
 </body>

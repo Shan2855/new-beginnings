@@ -69,3 +69,4 @@ continue. Complete Chapter 1, close and reopen; Continue should open Chapter
 2 with the previous stats and relationships. From Saved games & backups,
 download the file, import it into another browser, and verify the same
 chapter, stats and current scene. Then repeat after cloud sync is configured.
+Cloud integration is now available on the development branch; see [Cloud saves](docs-cloud-saves.md) for its setup and remaining live tests.

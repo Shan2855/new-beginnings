@@ -1,6 +1,6 @@
 /* Run from repository root: node tests/save-persistence.cjs */
 const assert = require('node:assert/strict'), fs = require('node:fs'), vm = require('node:vm');
-const sources = [...fs.readFileSync('play.html', 'utf8').matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).filter(p => p !== 'engine/ui.js').map(p => [p,fs.readFileSync(p,'utf8')]);
+const sources = [...fs.readFileSync('play.html', 'utf8').matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).filter(p => !['engine/ui.js','engine/cloud.js','engine/cloud-config.js','vendor/supabase.js'].includes(p)).map(p => [p,fs.readFileSync(p,'utf8')]);
 const serialize = x => JSON.stringify(x);
 const KEY = 'nb_engine_v2';
 function boot(disk, failing = false) {
