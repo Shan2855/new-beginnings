@@ -71,10 +71,13 @@
     return log;
   }
 
+  function safePlay(...args) {
+    const snapshot = {};
+    ['S','save','frames','scene','pending','ui','chStart','saveReason'].forEach(k => snapshot[k] = G[k]);
+    try { return window.NBSave.testing(() => play(...args)); } finally { Object.assign(G, snapshot); }
+  }
   function run(count = 40, n = 1, prep) {
-    const key = 'nb_engine_v1', backup = localStorage.getItem(key);
-    const runs = []; for (let i = 1; i <= count; i++) runs.push(play(i * 7919, n, prep));
-    if (backup == null) localStorage.removeItem(key); else localStorage.setItem(key, backup);
+    const runs = []; for (let i = 1; i <= count; i++) runs.push(safePlay(i * 7919, n, prep));
     const fails = runs.filter(x => x.errors.length);
     const tally = k => runs.reduce((a, x) => ((a[x[k]] = (a[x[k]] || 0) + 1), a), {});
     return {
@@ -86,6 +89,7 @@
     };
   }
 
-  window.NBTEST = { lint, play, run, all: () => ({ lint1: lint(1), lint2: G.story.ch[2] ? lint(2) : 'none', ch1: run(60, 1), ch2: G.story.ch[2] ? run(60, 2) : 'none', lint3: G.story.ch[3] ? lint(3) : 'none', ch3: G.story.ch[3] ? run(60, 3) : 'none' }) };
+  window.NBTEST = { lint, play: safePlay, run, all: () => ({ lint1: lint(1), lint2: G.story.ch[2] ? lint(2) : 'none', ch1: run(60, 1), ch2: G.story.ch[2] ? run(60, 2) : 'none', lint3: G.story.ch[3] ? lint(3) : 'none', ch3: G.story.ch[3] ? run(60, 3) : 'none' }) };
   console.log('NBTEST ready: NBTEST.all()');
 })();
+
