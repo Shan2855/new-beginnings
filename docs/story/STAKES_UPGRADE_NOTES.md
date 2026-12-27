@@ -75,8 +75,15 @@ Known gaps:
 9. **Chapter 9 → 10, the founder.** A Hawkr founder flags the finding, wins, and reports the evidence with Priya through the ethics office. They decline the Chapter 10 merger and stay a founder → startup epilogue.
 10. **Chapter 10, home.** A broke player declines the final round and flies home. The home epilogue: Papa's first two kilometres on the new knee.
 
-## Art manifest (new ids; all guarded adds with tinted stand-ins until art lands)
+## Art manifest (dedicated artwork integrated)
 
 - **People:** `nurul` (Nurul Rahman, Tiffin Theory founder, former night-shift nurse, chef's apron), `msang` (Ms. Ang, café-group buyer, reading glasses), `unclelim` (Block 12 carrom champion, 74, singlet), `mdmyeo` (Ubin homestay owner, umbrella), `celeste` (Celeste Wong, rival finalist, former national fencer, immaculate blazer).
 - **Places:** `bazaar` (Little India Deepavali bazaar at night), `tiffin` (Kallang meal-prep kitchen; whiteboard reads "CASH IS A FEELING"), `reunion` (Rosie's Block 14 corridor at CNY, steamboat, red lanterns), `u7_latenight` (office after eleven, one row of lights on), `u7_stairwell` (fire stairwell, level 31), `u8_homestay` (Ubin kampong homestay in a storm), `u8_market` (Chowrasta market, George Town, morning), `u9_northlight` (Northlight Advisory, Marina One), `u9_rooftop` (Block 14 rooftop garden, party night), `u10_riverboat` (graduation bumboat on the Singapore River), `u10_conference` (conference hall, one year later).
-- Suggested sizes match the existing assets: portraits as transparent WebP at the same height as `assets/art/characters/*_neutral.webp`; backgrounds as WebP at the existing location-cell size, or 1080×1920 portrait if delivered as separate files.
+- Dedicated original WebP artwork for all 16 IDs is registered in `data/season-art.js` after the story scripts. The five portraits are isolated transparent sprites; the eleven backgrounds use the original game’s square location-cell framing, with their own lighting and no placeholder tint/blur. Asset paths are in `assets/art/season1/characters/` and `assets/art/season1/places/`.
+- `tests/season-art.cjs` verifies all assets and ensures the existing location labels, IDs, other artwork and cast metadata remain unchanged. No story, save-engine or cloud logic is modified by the artwork integration.
+
+## Independent art integration QA
+
+- All six pre-art regression suites passed on the upgrade branch: save persistence, cloud sync (offline), chapter progression, full season, stakes compatibility, and stakes season. The full-season and stakes tests exercised 84 and 127 seeded journeys respectively, with six reachable endings and legacy mid-chapter saves across Chapters 5–10.
+- With the new art registry loaded, save persistence, cloud sync, stakes compatibility, and the new art test passed again. A copied existing Chapter 4 boundary save loaded unchanged and completed six independent seeded runs offline; the copy's file checksum did not change. No database write or schema change was made.
+- All 16 images have the expected dimensions and the portraits have alpha transparency. The actual UI's art-loading methods selected and sized every dedicated image in a simulated DOM. A build succeeded with all assets included. Live phone-browser visual QA still needs a manual pass (local Chromium unavailable).
