@@ -5,7 +5,7 @@ const paths=[...fs.readFileSync('play.html','utf8').matchAll(/<script src="([^"]
 const KEY='nb_engine_v2',copy=x=>JSON.parse(JSON.stringify(x)),json=JSON.stringify;
 function boot(disk, old=false, policy=()=>0) {
   const c=vm.createContext({console,localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v)}});
-  c.window=c; for(const p of paths){if(old&&/^story\/ch[56]_stakes\.js$/.test(p))continue;vm.runInContext(fs.readFileSync(p,'utf8'),c,{filename:p})}
+  c.window=c; for(const p of paths){if(old&&/^story\/ch(?:[5-9]|10)_(?:stakes|u)\w*\.js$/.test(p))continue;vm.runInContext(fs.readFileSync(p,'utf8'),c,{filename:p})}
   const g=c.NB;let next=null,end=null;
   g.ui={place(){},toast(){},memory(){},changes(){},checkResult(){},line(){next=()=>g.run()},sms(){next=()=>g.run()},fade(){next=()=>g.run()},
     choice(s,opts){const available=opts.filter(x=>!x.miss.length);assert.ok(available.length,g.scene);next=()=>g.pick(available[policy(g.scene,s,available)%available.length].o)},
@@ -32,10 +32,10 @@ const policies=[
 for(const p of policies){
   const nextDisk=new Map([[KEY,json(before)]]);
   let a=boot(nextDisk,false,p.pick);assert.ok(a.g.resume(a.g.readSave()));assert.equal(a.g.scene,'u5_cup_open');assert.equal(json(a.g.S),json(before.current.S));a.g.run();
-  let i=0,reloads=0;while(a.g.scene!=='c5_open'&&i++<1000){
+  let i=0,reloads=0;while(a.g.scene!=='u5_sunday'&&i++<1000){
     if(i%11===0){const prev=a;a=boot(nextDisk,false,p.pick);assert.ok(a.g.resume(a.g.readSave()));a.g.showPending();assert.equal(json(a.g.S),json(prev.g.S));assert.equal(json(a.g.pending),json(prev.g.pending));reloads++}a.next();
   }
-  assert.equal(a.g.scene,'c5_open');
+  assert.equal(a.g.scene,'u5_sunday');
   const snap=JSON.parse(nextDisk.get(KEY));assert.equal(snap.current.S.flags.u5_cup_result,p.label);assert.ok(snap.current.S.flags.u5_cup_complete);assert.deepEqual(snap.current.S.done,[1,2,3,4]);assert.deepEqual(snap.chapters,before.chapters);
   assert.ok(snap.current.S.stats.money>=0);results[p.label]={reloads,cashDelta:snap.current.S.stats.money-before.current.S.stats.money,decisions:snap.current.S.picks-before.current.S.picks};
 }
@@ -51,11 +51,11 @@ for(const [invite,expected,earned,pick] of [
   a.g.S.chapter=6;a.g.S.done=[1,2,3,4,5];a.g.S.flags.u5_cup_invite=invite;
   const startCash=a.g.S.stats.money;
   a.g.startChapter(6);a.g.run();let guard=0;
-  while(a.g.scene!=='c6_open'&&guard++<500){
+  while(a.g.scene!=='u6_open'&&guard++<500){
     if(guard%5===0){const prev=a;a=boot(d,false,pick);assert.ok(a.g.resume(a.g.readSave()));a.g.showPending();assert.equal(json(a.g.S),json(prev.g.S));}
     a.next()
   }
-  assert.equal(a.g.scene,'c6_open');assert.equal(a.g.S.flags.u6_cup_access,expected);assert.equal(a.g.S.stats.money-startCash,earned);
+  assert.equal(a.g.scene,'u6_open');assert.equal(a.g.S.flags.u6_cup_access,expected);assert.equal(a.g.S.stats.money-startCash,earned);
   assert.equal(a.g.S.flags.u6_cup_paid,earned?true:undefined);
   const final=a.g.readSave();a=boot(d,false,pick);assert.ok(a.g.resume(final));a.g.showPending();assert.equal(a.g.S.stats.money-startCash,earned,'payment applied again on reload');
 }
