@@ -7,7 +7,7 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node tests/save-persistence.cjs && node tests/cloud-sync.cjs && node tests/season-progression.cjs && node tests/season-full.cjs && node tests/stakes-compat.cjs"
+    "test": "node tests/save-persistence.cjs && node tests/cloud-sync.cjs && node tests/season-progression.cjs && node tests/season-full.cjs && node tests/stakes-compat.cjs && node tests/stakes-season.cjs && node tests/season-art.cjs"
   },
   "keywords": [],
   "type": "commonjs",

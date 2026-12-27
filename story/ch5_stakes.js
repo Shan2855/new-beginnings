@@ -156,7 +156,7 @@ STORY.scenes(5, {
     { if: "S.flags.u5_cup_result==='lost'", then: [{ sms: 'noah', t: "you lost one case. not your career. midnight toast?" }] },
     { if: "S.flags.u5_cup_moment==='promise' || (S.flags.u5_cup_crush && S.flags.u5_cup_crush!=='none')", then: [{ n: "There is another message you don't open quite yet. A little reminder that life happens outside the library, too." }] },
     { set: { u5_cup_complete: true } },
-    { go: 'c5_open' }
+    { go: 'u5_sunday' }
   ]
 });
 /* Existing version's c5_open remains addressable for saved sessions. */

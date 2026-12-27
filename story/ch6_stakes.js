@@ -4,7 +4,7 @@ STORY.scenes(6, {
   u6_cup_open: [
     { if: "S.flags.u5_cup_invite==='priority'", go: 'u6_cup_priority' },
     { if: "S.flags.u5_cup_invite==='open'", go: 'u6_cup_retry' },
-    { go: 'c6_open' }
+    { go: 'u6_open' }
   ],
   u6_cup_priority: [
     { fade: "January|Bugis · 8:06 a.m." },
@@ -24,14 +24,14 @@ STORY.scenes(6, {
       { t: "Send a revenue projection without revisiting cash flow.", add: { energy: -1 }, then: [{ set: { u6_cup_access: 'rejected' } }, { sms: 'grace', t: "Thank you. Cash availability is still the missing piece. We'll proceed with another team this time." }] },
       { t: "Decline: protect your time for the new term and internship plans.", add: { energy: 3 }, set: { u6_cup_access: 'declined' } }
     ], q: "Second place: earn one more chance" },
-    { go: 'c6_open' }
+    { go: 'u6_open' }
   ],
   u6_cup_project: [
     { choice: [
       { t: "Take the short paid project. Two evenings, plus feedback.", add: { energy: -5 }, set: { u6_cup_project: 'accepted' }, go: 'u6_cup_delivery' },
       { t: "Decline politely. Ask to stay in touch for future recruiting.", add: { career: 1, energy: 3 }, set: { u6_cup_project: 'declined' }, then: [{ sms: 'grace', t: "Understood. I appreciate the clear answer." }] }
     ], q: "Opportunity or time?" },
-    { go: 'c6_open' }
+    { go: 'u6_open' }
   ],
   u6_cup_delivery: [
     { place: 'cafe' },
@@ -43,7 +43,7 @@ STORY.scenes(6, {
     ], q: "The first real client" },
     { if: "!S.flags.u6_cup_paid", then: [{ add: { money: 160 }, set: { u6_cup_paid: true }, memory: { id: 'u6_cup_invoice', t: 'A S$160 project', d: 'A real piece of work from the Case Cup connection, completed and paid.' } }] },
     { if: "S.flags.u6_cup_referral", then: [{ sms: 'grace', t: "The founder wrote to me. Good work. I'll mention this when suitable alumni opportunities come up. Not a promise of an offer; it helps." }] },
-    { go: 'c6_open' }
+    { go: 'u6_open' }
   ]
 });
 window.NB.story.ch[6].start = 'u6_cup_open';
